@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Острова слов</title>
+<meta name="claude:search" content="Игра для изучения английских слов с русским переводом. Кошка Луна летит на воздушном шаре над 12 островами-юнитами: угадывай значение по предложению, собирай слова и фразы, лопай шарики, повторяй и наряжай кошку. Яркий рисованный закат и море. Vocabulary game, flashcards, English for Russian speakers, like Duolingo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Закатное небо, море, малиновый шар. Одна палитра для обеих тем. */
+:root,:root[data-theme]{color-scheme:light;--ink:#33173a;--soft:#6d5272;--paper:#fff8ee;--card:#fff;--rasp:#d61f5c;--raspd:#a3123f;--sun:#ffc83d;--sea:#0f8290;--seal:#17a0ab;--sead:#0a5f6d;--sky:#ffc9b5;--pink:#ffdbe0;--ok:#147a5c;--okb:#d8f5e6;--no:#b3203c;--nob:#ffe0e2;--line:#ecd9cf}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;line-height:1.12;margin:0;font-weight:700;text-wrap:balance}h2{font-size:clamp(23px,5vw,34px)}h3{font-size:18px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 24px;border-radius:18px;background:var(--rasp);color:#fff;font-weight:800;box-shadow:0 5px 0 var(--raspd)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--raspd)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 #dfc6bd}.btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d79a10}.btn[disabled]{opacity:.5;cursor:default}
+.wrap{max-width:1080px;margin:auto;padding:0 max(16px,3vw)}
+.page{min-height:100%;padding-bottom:110px}.light{background:var(--paper)}
+[hidden]{display:none!important}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.say{width:44px;height:44px;border-radius:50%;background:var(--pink);color:var(--raspd);display:inline-grid;place-items:center;flex:none}
+@keyframes bob{50%{transform:translateY(-12px)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@keyframes pop{0%{transform:scale(.7);opacity:0}}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}@keyframes drift{50%{transform:translateX(24px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{position:relative;background:linear-gradient(#ff9fae,#ffc9b5 55%,#ffe6c2);overflow:hidden;min-height:clamp(400px,58vh,560px)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;padding-top:18px;padding-bottom:86px}
+.hero h1{font-size:clamp(34px,8.4vw,68px)}.hero p{max-width:30ch;margin:12px 0 18px;font-weight:700}
+.stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.stats>*{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 14px;border-radius:22px;background:#fff8ee;font-weight:800;font-size:15px}
+.stats button{margin-left:auto;padding:4px 10px}.coin{width:20px;height:20px;border-radius:50%;background:var(--sun);box-shadow:inset -3px -3px 0 #e0a010,inset 2px 2px 0 #ffe59a;flex:none}
+#ball{align-self:center;justify-self:center;width:min(100%,330px);animation:bob 5s ease-in-out infinite}
+@media(max-width:560px){.hero .wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px}#ball{width:125%;margin-left:-6%}.hero .btn{padding:10px 16px}}
+.sea{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'%3E%3Cpath d='M10 24q10-9 20 0t20 0M90 70q10-9 20 0t20 0' fill='none' stroke='%2323a4ae' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");color:#fff;padding-top:26px}
+.isles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44vw),1fr));gap:18px 12px;margin-top:14px;padding-bottom:46px}
+.isle{display:grid;justify-items:center;text-align:center;align-content:start;color:#fff;border-radius:24px;padding:4px}
+.isle:nth-child(even){transform:translateY(34px)}.isle svg{width:100%;max-width:215px;transition:transform .25s}.isle:hover svg{transform:translateY(-6px)}
+.isle b{font-size:16px;line-height:1.2}.isle span{font-size:14px}.bar{height:10px;border-radius:9px;background:#0a5560;width:min(130px,90%);margin:7px 0 3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--sun)}
+</style>
+<main id="map" class="page">
+ <section class="hero">
+  <svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <circle cx="520" cy="345" r="150" fill="#ffeab0" opacity=".55"/><circle cx="520" cy="345" r="98" fill="#fff0b8"/>
+   <g fill="#fff3ea"><path d="M40 120q8-34 44-28 18-32 54-12 36-8 40 30 24 4 18 24H34q-14-4 6-14z" opacity=".8"/><path d="M600 78q8-26 36-20 14-22 40-8 28-4 30 22 20 2 14 18H592q-10-4 8-12z" opacity=".75"/><path d="M330 176q6-18 26-14 12-16 32-6 20-2 22 16 12 2 8 12h-92q-8-2 4-8z" opacity=".55"/></g>
+   <path d="M0 382q60-66 130-46 50-60 120-10 60 6 90 60z" fill="#e58a9c"/><path d="M560 386q40-74 100-52 60-58 140 6v50z" fill="#d97891"/><path d="M660 334q60-58 140 6v50h-90q0-30-50-56z" fill="#bf5f80"/>
+   <path d="M0 378h800v102H0z" fill="#17a0ab"/><path d="M440 386h160l-24 12h50l-50 14h26l-60 16-70-16h34l-60-14h44z" fill="#ffe3a0" opacity=".8"/><path d="M0 418q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v62H0z" fill="#138d9a"/><path d="M0 454q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v26H0z" fill="#0f8290"/>
+  </svg>
+  <div class="wrap"><div class="stats" id="stats"></div>
+   <div><h1>Острова слов</h1><p>Кошка Луна облетает 12 островов. Помоги ей понять и запомнить все английские слова.</p><button class="btn" id="go">Полетели</button></div>
+   <div id="ball"></div></div>
+ </section>
+ <section class="sea"><div class="wrap"><h2>Карта островов</h2><p>Каждый остров — один юнит учебника. Можно начать с любого.</p><div class="isles" id="isles"></div></div></section>
+</main>
+
+<style>
+.top{color:#fff;background:var(--sead);padding:12px 0 20px}.top .wrap{display:grid;grid-template-columns:44px minmax(0,1fr) clamp(90px,28vw,190px);gap:12px;align-items:center}
+.back{width:44px;height:44px;border-radius:14px;background:#ffffff26;display:grid;place-items:center}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:12px;margin:14px 0 30px}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;align-items:center}
+.stop b{font-size:17px}.stop small{grid-column:1/-1;font-size:14px;color:var(--soft);line-height:1.35}.stop.next{background:var(--pink);border-color:var(--rasp)}
+.stars{display:flex;gap:2px}.stars svg{width:20px;height:20px;fill:#e9d8d2}.stars svg.on{fill:#f4ac12}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:14px 0 30px}
+.game{border-radius:22px;padding:16px 18px;text-align:left;min-height:104px;font-size:15px;line-height:1.35}.game b{display:block;font:700 17px/1.2 Unbounded,sans-serif;margin-bottom:6px}
+.game:nth-child(1){background:#ffb9c6}.game:nth-child(2){background:#a9e2e3}.game:nth-child(3){background:var(--sun)}
+.find{width:100%;min-height:52px;border-radius:18px;border:2px solid var(--line);background:#fff;padding:8px 18px;margin:14px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}.chips button{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);font-weight:800;padding:0 12px}.chips [aria-pressed=true]{background:var(--rasp);color:#fff;border-color:var(--rasp)}
+.word{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--line)}.word p{line-height:1.35}.word .ex{grid-column:2/-1;font-size:15px;color:var(--soft)}
+.lv{display:flex;gap:3px}.lv i{width:8px;height:18px;border-radius:4px;background:#e9d8d2}.lv i.on{background:var(--seal)}
+mark{background:var(--sun);color:inherit;border-radius:7px;padding:0 5px}
+</style>
+<main id="unit" class="page light" hidden></main>
+<main id="dict" class="page light" hidden><div class="wrap" style="padding-top:26px"><h2>Словарь</h2><input class="find" id="find" type="search" placeholder="Найти слово: hug или обнимать" aria-label="Поиск слова"><div class="chips" id="chips"></div><div id="list"></div></div></main>
+<main id="rev" class="page light" hidden></main>
+
+<style>
+.closet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start;margin-top:16px}
+.room{background:linear-gradient(#ffb7c2 74%,#c96f55 74%);border-radius:30px;display:grid;place-items:end center;padding:26px 10px 14px;position:sticky;top:16px}.room svg{width:min(100%,300px)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.item{background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px;display:grid;justify-items:center;gap:4px;font-weight:800}.item svg{width:84px;height:70px}.item.on{border-color:var(--rasp);background:var(--pink)}.item span{display:flex;gap:6px;align-items:center;font-size:14px}
+@media(max-width:640px){.closet{grid-template-columns:minmax(0,1fr)}.room{position:static}.room svg{width:200px}}
+.nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:12px;width:min(460px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);background:#fff8ee;border-radius:24px;padding:6px;box-shadow:0 8px 24px #33173a4d}
+.nav button{display:grid;justify-items:center;gap:1px;font-weight:800;font-size:13px;padding:7px 0;border-radius:18px;min-height:52px;position:relative}.nav [aria-current=page]{background:var(--rasp);color:#fff}.nav em{position:absolute;top:2px;left:calc(50% + 8px);background:var(--sun);color:var(--ink);font-style:normal;border-radius:10px;padding:0 6px;font-size:13px;line-height:19px}
+</style>
+<main id="shop" class="page light" hidden></main>
+<nav class="nav" id="nav" aria-label="Разделы"></nav>
+
+<style>
+#play{position:fixed;inset:0;z-index:10;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.head{display:flex;gap:14px;align-items:center;padding:10px 16px;max-width:760px;width:100%;margin:auto;margin-block:0}.head .back{background:var(--pink)}
+.track{flex:1;margin:0 14px 0 10px;height:16px;border-radius:10px;background:#f3ddd6;position:relative}.track i{position:absolute;inset:0 auto 0 0;border-radius:10px;background:var(--seal);transition:width .4s}.track svg{position:absolute;top:-15px;width:34px;margin-left:-17px;transition:left .4s}
+.stagebox{flex:1;overflow-y:auto;padding:10px 16px 24px}.task{max-width:640px;margin:auto;animation:pop .25s}.task h2{font-size:20px;margin-bottom:14px}
+.show{background:#fff;border:2px solid var(--line);border-radius:26px;padding:20px 18px;text-align:center;margin-bottom:16px}.show .big{font:700 clamp(24px,7vw,36px)/1.15 Unbounded,sans-serif;overflow-wrap:anywhere}.show .en{font-size:clamp(20px,5.4vw,26px);line-height:1.4;font-weight:700}.show .ru{color:var(--soft);margin-top:6px}.show .say{margin:8px auto 0}
+.gap{display:inline-block;min-width:92px;border-bottom:4px dashed var(--rasp);height:1.1em;vertical-align:-3px}
+.opts{display:grid;gap:10px}.opt{min-height:56px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:8px 16px;font-weight:700;text-align:left}.opt:hover{border-color:#d9b4ae}
+.opt.good{background:var(--okb);border-color:var(--ok);color:#0b5740}.opt.bad{background:var(--nob);border-color:var(--no);color:var(--no)}.opt.sel{background:var(--sun);border-color:#d79a10}.opt.gone{opacity:.25}
+.shake{animation:shake .12s 3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .opt{padding:6px 10px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0 18px;min-height:46px}.slots b{min-width:27px;height:42px;border-bottom:4px solid #dcbfb8;font-size:25px;line-height:40px;text-align:center}.slots b.f{border-color:var(--seal)}.slots b.sp{min-width:14px;border:0}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.tile{min-width:46px;min-height:50px;padding:4px 13px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;font-weight:800;font-size:20px}.tile.used{visibility:hidden}
+.sent{min-height:92px;border-radius:20px;background:#fff;border:2px dashed #dcbfb8;padding:14px;font-size:21px;font-weight:700;margin-bottom:16px}
+.fb{border-top:3px solid;padding:14px 16px 18px;animation:pop .2s}.fb.ok{background:var(--okb);border-color:var(--ok)}.fb.no{background:var(--nob);border-color:var(--no)}.fb>div{max-width:640px;margin:auto;display:grid;grid-template-columns:74px minmax(0,1fr);gap:4px 14px;align-items:center}.fb .cat{width:74px;grid-row:span 2;align-self:start}.fb h3{margin-bottom:3px}.fb p{line-height:1.35;font-size:16px}.fb .btn{grid-column:1/-1;margin-top:10px}.fb .r{display:flex;gap:10px;align-items:center}
+.end{text-align:center;max-width:560px;margin:auto}.end .cat{width:190px}.end .stars{justify-content:center;margin:10px}.end .stars svg{width:52px;height:52px}.end ul{list-style:none;padding:0;margin:16px 0;text-align:left}.end li{padding:8px 0;border-bottom:2px solid var(--line)}.end .btn{width:100%;margin-top:14px}
+.arena{flex:1;position:relative;overflow:hidden;background:linear-gradient(#ff9fae,#ffe0c0 70%,#17a0ab 70%)}
+.bub{position:absolute;width:30%;max-width:150px;top:0;display:grid;color:#fff;font-weight:800;font-size:15px;line-height:1.1;text-align:center}.bub svg,.bub span{grid-area:1/1}.bub span{align-self:start;height:78%;display:grid;place-items:center;padding:0 6px}
+.want{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:#0a5f6d;color:#fff;min-height:104px}.want .cat{width:78px}.want b{font-size:21px;line-height:1.2}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mem button{aspect-ratio:1/.86;border-radius:18px;background:var(--rasp) radial-gradient(circle,#ff8fae 0 16%,#0000 17%);color:#0000;font-weight:800;font-size:15px;line-height:1.15;padding:4px;overflow-wrap:anywhere}.mem button.up{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--seal)}.mem button.done{background:var(--okb);color:#0b5740}@media(min-width:600px){.mem{grid-template-columns:repeat(4,1fr)}}
+.modal{position:fixed;inset:0;z-index:30;background:#33173a99;display:grid;place-items:center;padding:16px}.modal>div{background:var(--paper);border-radius:28px;padding:24px;max-width:430px;width:100%;display:grid;gap:14px}.modal textarea{width:100%;height:96px;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;background:#fff}
+.conf{position:fixed;top:-20px;width:11px;height:16px;z-index:40;pointer-events:none;animation:fall 2.6s ease-in forwards}
+</style>
+<div id="play" hidden></div>
+
+<script id="words" type="text/plain">
+# 1
+everybody|все|Hello everybody, my name is Anna.|Всем привет, меня зовут Анна.
+salsa|сальса (танец)|We dance salsa on Fridays.|По пятницам мы танцуем сальсу.
+subject pronoun|личное местоимение|"She" is a subject pronoun.|«She» — это личное местоимение.
+construction|конструкция / строительство|The construction of the school is slow.|Строительство школы идёт медленно.
+combination|комбинация / сочетание|Pink and red is a nice combination.|Розовый с красным — красивое сочетание.
+Cairns|Кэрнс (город в Австралии)|Cairns is a city in Australia.|Кэрнс — город в Австралии.
+pair|пара|I need a new pair of shoes.|Мне нужна новая пара обуви.
+word stress|словесное ударение|Listen and mark the word stress.|Послушай и отметь словесное ударение.
+screen|экран|Look at the screen, please.|Посмотрите на экран, пожалуйста.
+chat|чат / болтать|Write your answer in the chat.|Напиши ответ в чат.
+alphabet|алфавит|The English alphabet has 26 letters.|В английском алфавите 26 букв.
+executive|руководитель / исполнительный|My aunt is an executive in a bank.|Моя тётя — руководитель в банке.
+possessive|притяжательный|"My" is a possessive adjective.|«My» — притяжательное прилагательное.
+application|приложение / заявление|This application teaches you English.|Это приложение учит тебя английскому.
+ground|земля|The ground is wet after the rain.|Земля мокрая после дождя.
+floor|пол / этаж|My room is on the second floor.|Моя комната на втором этаже.
+sign|знак / подписывать|The sign says "No parking".|На знаке написано «Не парковаться».
+hear|слышать|I can't hear you, speak up!|Я тебя не слышу, говори громче!
+later|позже|I'm busy now, call me later.|Я сейчас занята, позвони позже.
+column|колонка / столбец|Write the verbs in the first column.|Запиши глаголы в первый столбец.
+gate|ворота / выход на посадку|Our plane leaves from gate five.|Наш самолёт улетает от пятого выхода.
+chart|диаграмма / таблица|The chart shows our test results.|Диаграмма показывает результаты теста.
+imagine|представлять (себе)|Imagine you are on a beach.|Представь, что ты на пляже.
+similar|похожий|The two sisters look very similar.|Эти две сестры очень похожи.
+mute|отключить звук|Please mute your microphone.|Пожалуйста, отключи звук микрофона.
+breakout room|комната для групп (онлайн)|Our group works in a breakout room.|Наша группа работает в отдельной онлайн-комнате.
+abbreviation|аббревиатура / сокращение|UK is an abbreviation.|UK — это аббревиатура.
+spell|произносить по буквам|How do you spell your name?|Как пишется твоё имя по буквам?
+change|менять / изменять|I want to change my password.|Я хочу поменять свой пароль.
+postcode|почтовый индекс (брит.)|What is your address and postcode?|Какой у вас адрес и почтовый индекс?
+reservation|бронирование|We have a reservation for two nights.|У нас бронирование на две ночи.
+over there|вон там|The bus stop is over there.|Автобусная остановка вон там.
+pounds|фунты|This book costs ten pounds.|Эта книга стоит десять фунтов.
+respond|отвечать / реагировать|Please respond to my message today.|Пожалуйста, ответь на моё сообщение сегодня.
+above|выше / над|The clock is above the door.|Часы висят над дверью.
+share|делиться|Let's share this pizza.|Давай поделимся этой пиццей.
+portable|портативный / переносной|I have a small portable speaker.|У меня есть маленькая портативная колонка.
+rhythm|ритм|Dance to the rhythm of the music.|Танцуй в ритме музыки.
+sentence|предложение (фраза)|Read the first sentence of the text.|Прочитай первое предложение текста.
+arrive|прибывать / приезжать|We arrive in London at six.|Мы прибываем в Лондон в шесть.
+double room|двухместный номер|I'd like a double room with a view.|Я бы хотела двухместный номер с видом.
+stay|оставаться / останавливаться|We always stay at this hotel.|Мы всегда останавливаемся в этом отеле.
+response|ответ / реакция|I'm waiting for your response.|Я жду твоего ответа.
+# 2
+headphones|наушники|I listen to music with headphones.|Я слушаю музыку в наушниках.
+untidy|неаккуратный / неубранный|Your room is so untidy!|В твоей комнате такой беспорядок!
+purse|кошелёк|My money is in my purse.|Мои деньги в кошельке.
+icon|иконка / значок|Click on the camera icon.|Нажми на иконку камеры.
+clock|часы (настенные)|There is a big clock on the wall.|На стене висят большие часы.
+cheap|дешёвый|These jeans are cheap, only five dollars.|Эти джинсы дешёвые, всего пять долларов.
+zip code|почтовый индекс (амер.)|In America you need a zip code.|В Америке нужен почтовый индекс.
+favour|одолжение / услуга|Can you do me a favour?|Можешь сделать мне одолжение?
+important|важный|Sleep is important for your health.|Сон важен для здоровья.
+imperative|повелительное предложение|"Sit down!" is an imperative.|«Сядь!» — повелительное предложение.
+frightened|испуганный|The kitten is frightened of the dog.|Котёнок испуган: он боится собаку.
+turn|поворачивать / очередь (в игре)|It's your turn, throw the dice!|Твоя очередь, бросай кубик!
+matter|вопрос, дело / иметь значение|Don't cry, it doesn't matter.|Не плачь, это не имеет значения.
+suggestion|предложение (совет, идея)|I have a suggestion: let's go out!|У меня предложение: пойдём гулять!
+notes|заметки|I write notes in every lesson.|Я делаю заметки на каждом уроке.
+passenger|пассажир|Every passenger needs a ticket.|Каждому пассажиру нужен билет.
+scissors|ножницы|Cut the paper with scissors.|Разрежь бумагу ножницами.
+opposite|противоположный / напротив|"Hot" is the opposite of "cold".|«Горячий» — противоположность «холодного».
+personalized desk|персонализированный стол|She has a personalized desk with photos.|У неё персональный стол с фотографиями.
+memory|память|My grandma has a very good memory.|У моей бабушки очень хорошая память.
+fries|картофель фри|A burger and fries, please.|Бургер и картофель фри, пожалуйста.
+horse|лошадь|The girl is riding a white horse.|Девочка едет на белой лошади.
+difference|отличие / разница|What is the difference between them?|Какая между ними разница?
+heading|заголовок|Read the heading of the article.|Прочитай заголовок статьи.
+end|конец|I cried at the end of the film.|Я плакала в конце фильма.
+vice versa|наоборот|He helps me and vice versa.|Он помогает мне, и наоборот.
+feeling|чувство|Love is a wonderful feeling.|Любовь — прекрасное чувство.
+thirsty|испытывающий жажду|I'm thirsty, can I have some water?|Я хочу пить, можно мне воды?
+wrong|неправильный|Sorry, that is the wrong answer.|Извини, это неправильный ответ.
+careful|осторожный|Be careful, the floor is wet!|Будь осторожна, пол мокрый!
+notice|объявление / замечать|Read the notice on the door.|Прочитай объявление на двери.
+traffic|дорожное движение / пробки|There is a lot of traffic today.|Сегодня много машин на дорогах.
+expensive|дорогой|That dress is too expensive for me.|То платье слишком дорогое для меня.
+underline|подчёркивать|Please underline the new words.|Пожалуйста, подчеркни новые слова.
+tissue|салфетка / тонкая ткань|Take a tissue and dry your eyes.|Возьми салфетку и вытри глаза.
+under|под|The cat is sleeping under the bed.|Кошка спит под кроватью.
+quite|вполне / довольно|The test is quite easy.|Тест довольно лёгкий.
+circle|круг / обвести в круг|Draw a circle and colour it red.|Нарисуй круг и раскрась его красным.
+bull|бык|The bull has big horns.|У быка большие рога.
+vacation|каникулы / отпуск|We go to the sea on vacation.|На каникулах мы ездим на море.
+meaning|значение|What is the meaning of this word?|Какое значение у этого слова?
+especially|особенно|I love fruit, especially apples.|Я люблю фрукты, особенно яблоки.
+worry|беспокоиться|Don't worry, everything is fine.|Не беспокойся, всё хорошо.
+linking|связывающий|"And" and "but" are linking words.|«And» и «but» — слова-связки.
+empty|пустой|The fridge is empty, let's go shopping.|Холодильник пустой, пойдём в магазин.
+mile|миля|The beach is one mile away.|Пляж в одной миле отсюда.
+smoke|курить / дым|You can't smoke in the hospital.|В больнице нельзя курить.
+tips|советы|Here are some tips for the exam.|Вот несколько советов к экзамену.
+safe|безопасный|This street is safe at night.|Эта улица ночью безопасна.
+board|доска|The teacher writes on the board.|Учитель пишет на доске.
+magazine|журнал|I read about fashion in a magazine.|Я читаю о моде в журнале.
+syllable|слог|The word "cat" has one syllable.|В слове «cat» один слог.
+local|местный|We buy bread at the local shop.|Мы покупаем хлеб в местном магазине.
+around|вокруг / около|There are trees around the house.|Вокруг дома деревья.
+introduce|представлять / знакомить|Let me introduce my best friend.|Позволь представить мою лучшую подругу.
+waterfront|набережная|We walk along the waterfront in the evening.|Вечером мы гуляем по набережной.
+prison|тюрьма|The old prison is now a museum.|Старая тюрьма теперь музей.
+golden|золотой|She has long golden hair.|У неё длинные золотые волосы.
+historical place|историческое место|Khiva is a beautiful historical place.|Хива — красивое историческое место.
+typical|типичный|Plov is a typical Uzbek dish.|Плов — типичное узбекское блюдо.
+below|ниже / под|Look at the picture below the text.|Посмотри на картинку под текстом.
+dangerous|опасный|Swimming here is very dangerous.|Плавать здесь очень опасно.
+island|остров|There is a small island in the lake.|Посреди озера есть маленький остров.
+tick|галочка / отмечать|Put a tick next to the right answer.|Поставь галочку рядом с верным ответом.
+midday|полдень|At midday the sun is very hot.|В полдень солнце очень жаркое.
+delicious|вкусный|Mum, this cake is delicious!|Мама, этот торт очень вкусный!
+# 3
+specialty|специальность / особенность|Fish soup is the specialty here.|Рыбный суп — фирменное блюдо здесь.
+row|ряд / строка|We sit in the front row.|Мы сидим в первом ряду.
+option|вариант|Choose option A or B.|Выбери вариант A или B.
+prefer|предпочитать|I prefer tea to coffee.|Я предпочитаю чай, а не кофе.
+asleep|спящий|Be quiet, the baby is asleep.|Тише, малыш спит.
+large|большой|They have a large house and garden.|У них большой дом и сад.
+pub|паб|They have lunch in an English pub.|Они обедают в английском пабе.
+international|международный|English is an international language.|Английский — международный язык.
+rule|правило|I don't understand this grammar rule.|Я не понимаю это грамматическое правило.
+strange|странный|I can hear a strange noise.|Я слышу странный шум.
+push|толкать|Don't pull the door, push it.|Не тяни дверь, толкай её.
+bonkers|сумасшедший (разг.)|This idea is completely bonkers!|Эта идея совершенно сумасшедшая!
+exactly|именно / точно|The train leaves at exactly nine.|Поезд отходит ровно в девять.
+digital|цифровой|I have a digital camera.|У меня есть цифровая камера.
+publish|публиковать|They publish a new book every year.|Они публикуют новую книгу каждый год.
+pros|плюсы / преимущества|This job has many pros.|У этой работы много плюсов.
+turn off|выключать|Please turn off the light.|Пожалуйста, выключи свет.
+lawyer|юрист|My uncle is a lawyer in court.|Мой дядя — юрист, он работает в суде.
+qualification|квалификация|A nurse needs a special qualification.|Медсестре нужна особая квалификация.
+happen|случаться / происходить|Accidents happen every day.|Аварии случаются каждый день.
+croissant|круассан|I eat a croissant for breakfast.|На завтрак я ем круассан.
+brownie|брауни (шоколадный пирог)|I'd like a chocolate brownie, please.|Мне шоколадный брауни, пожалуйста.
+receipt|чек / квитанция|Keep the receipt from the shop.|Сохрани чек из магазина.
+match|совпадать, сопоставлять / спичка|Match the words with the pictures.|Сопоставь слова с картинками.
+freedom|свобода|Birds love their freedom.|Птицы любят свою свободу.
+foreigner|иностранец|He is a foreigner, he's from Spain.|Он иностранец, он из Испании.
+queue|очередь (людей)|There is a long queue at the shop.|В магазине длинная очередь.
+impossible|невозможный|It's impossible to live without water.|Жить без воды невозможно.
+still|всё ещё|Are you still in bed?|Ты всё ещё в кровати?
+complicated|сложный|This game has complicated rules.|У этой игры сложные правила.
+normally|обычно|I normally get up at seven.|Я обычно встаю в семь.
+cons|минусы / недостатки|Think about the pros and cons.|Подумай о плюсах и минусах.
+possible|возможный|Is it possible to pay by card?|Возможно ли оплатить картой?
+cover|покрывать|Cover the soup, it's getting cold.|Накрой суп, он остывает.
+guess|угадывать / догадка|Can you guess my age?|Можешь угадать мой возраст?
+earn|зарабатывать|Doctors earn good money.|Врачи хорошо зарабатывают.
+inside|внутри|It's raining, let's stay inside.|Идёт дождь, давай останемся внутри.
+forward|вперёд|Take two steps forward.|Сделай два шага вперёд.
+own|собственный|I have my own room.|У меня есть своя собственная комната.
+flat white|флэт уайт (кофе)|A flat white and a croissant, please.|Флэт уайт и круассан, пожалуйста.
+oat milk|овсяное молоко|I drink coffee with oat milk.|Я пью кофе с овсяным молоком.
+# 4
+nephew|племянник|My sister's son is my nephew.|Сын моей сестры — мой племянник.
+quiet|тихий|The library is a quiet place.|Библиотека — тихое место.
+surprised|удивлённый|I'm surprised to see you here!|Я удивлена видеть тебя здесь!
+husband|муж|Her husband cooks dinner every day.|Её муж готовит ужин каждый день.
+ring|кольцо|She has a gold ring on her finger.|У неё на пальце золотое кольцо.
+cousin|двоюродный брат / сестра|My uncle's daughter is my cousin.|Дочь моего дяди — моя двоюродная сестра.
+extract|отрывок / выдержка|Read this extract from the book.|Прочитай этот отрывок из книги.
+each|каждый|Each student has a book.|У каждого ученика есть книга.
+heart|сердце|My heart beats fast when I run.|Моё сердце быстро бьётся, когда я бегу.
+necessary|необходимый|Water is necessary for life.|Вода необходима для жизни.
+glossary|глоссарий / словарик|Find the word in the glossary.|Найди это слово в глоссарии.
+successful|успешный|She is a successful business woman.|Она успешная деловая женщина.
+percussion|ударные инструменты|Drums are percussion instruments.|Барабаны — это ударные инструменты.
+tutorial|семинар / обучающий урок|I have a tutorial with my professor.|У меня семинар с моим профессором.
+choir|хор|My sister sings in a choir.|Моя сестра поёт в хоре.
+frequency|частота|"Always" is an adverb of frequency.|«Always» — наречие частоты.
+position|позиция / должность|She has a good position in the company.|У неё хорошая должность в компании.
+questionnaire|опросник / анкета|Please answer the questionnaire.|Пожалуйста, ответьте на вопросы анкеты.
+recent|недавний|This is a recent photo of me.|Это моё недавнее фото.
+less|меньше|Eat less sugar and more fruit.|Ешь меньше сахара и больше фруктов.
+wine|вино|France is famous for its wine.|Франция знаменита своим вином.
+south|юг|It's warm in the south of Italy.|На юге Италии тепло.
+bean|боб / зерно|Coffee is made from a small bean.|Кофе делают из маленького зерна.
+niece|племянница|My brother's daughter is my niece.|Дочь моего брата — моя племянница.
+member|член / участник|She is a member of our club.|Она участница нашего клуба.
+unemployed|безработный|He is unemployed and needs a job.|Он безработный, и ему нужна работа.
+summary|краткое содержание|Write a short summary of the story.|Напиши краткое содержание рассказа.
+even|даже|Everybody dances, even my grandpa!|Танцуют все, даже мой дедушка!
+superstar|суперзвезда|That singer is a real superstar.|Эта певица — настоящая суперзвезда.
+title|название / титул|What is the title of the song?|Какое название у этой песни?
+believe|верить|I believe you, you never lie.|Я тебе верю, ты никогда не врёшь.
+away|далеко / прочь|The sea is far away from here.|Море далеко отсюда.
+uncle|дядя|My mother's brother is my uncle.|Брат моей мамы — мой дядя.
+way|путь / способ|Can you show me the way home?|Можешь показать мне путь домой?
+daily routine|распорядок дня|Breakfast is part of my daily routine.|Завтрак — часть моего распорядка дня.
+speech|речь / выступление|The president gives a long speech.|Президент произносит длинную речь.
+research|исследование|She does research on animals.|Она проводит исследования о животных.
+lecture|лекция|The professor gives a lecture on history.|Профессор читает лекцию по истории.
+probably|вероятно|It will probably rain, take an umbrella.|Вероятно, будет дождь, возьми зонт.
+value|ценность / стоимость|What is the value of this painting?|Какова стоимость этой картины?
+drum|барабан|My little brother plays the drum.|Мой младший брат играет на барабане.
+common|общий / распространённый|Smith is a common name in England.|Смит — распространённая фамилия в Англии.
+diary|дневник|I write my secrets in a diary.|Я записываю свои секреты в дневник.
+teenager|подросток|A teenager is 13 to 19 years old.|Подростку от 13 до 19 лет.
+hurry|торопиться|We must hurry, the bus is here!|Надо торопиться, автобус уже здесь!
+lifestyle|образ жизни|Sport is part of a healthy lifestyle.|Спорт — часть здорового образа жизни.
+hardly|едва / почти не|It's so dark, I can hardly see.|Так темно, что я едва вижу.
+full|полный|The bus is full of people.|Автобус полон людей.
+stepsister|сводная сестра|Cinderella has a mean stepsister.|У Золушки злая сводная сестра.
+factory|фабрика|They make chocolate in this factory.|На этой фабрике делают шоколад.
+chess|шахматы|My dad and I play chess.|Мы с папой играем в шахматы.
+exciting|захватывающий|The match was fast and exciting.|Матч был быстрым и захватывающим.
+until|до / пока не|I work until six o'clock.|Я работаю до шести часов.
+amazing|удивительный / потрясающий|What an amazing view!|Какой потрясающий вид!
+calm down|успокоиться|Please calm down and don't shout.|Пожалуйста, успокойся и не кричи.
+presenter|ведущий|The TV presenter has a nice voice.|У телеведущей приятный голос.
+tour|тур / экскурсия|We took a bus tour of the city.|Мы поехали на автобусную экскурсию по городу.
+event|событие / мероприятие|The concert is a big event for us.|Концерт — большое событие для нас.
+couple|пара (влюблённых)|The couple got married in June.|Эта пара поженилась в июне.
+up|вверх|Look up at the stars!|Посмотри вверх, на звёзды!
+without|без|I drink tea without sugar.|Я пью чай без сахара.
+cardiac surgery|кардиохирургия|Doctors do cardiac surgery on the heart.|Врачи-кардиохирурги оперируют сердце.
+available|доступный / свободный|Is this table available?|Этот столик свободен?
+during|во время|Don't talk during the exam.|Не разговаривайте во время экзамена.
+reason|причина|What is the reason for your visit?|Какова причина вашего визита?
+hairdresser|парикмахер|My hairdresser cuts my hair well.|Мой парикмахер хорошо меня стрижёт.
+squash|фруктовый напиток / давка|I'd like a glass of orange squash.|Мне стакан апельсинового напитка.
+indoor|в помещении / крытый|Our school has an indoor pool.|В нашей школе есть крытый бассейн.
+movement|движение|The dancer's every movement is beautiful.|Каждое движение танцовщицы красиво.
+expression|выражение|She has a sad expression on her face.|У неё грустное выражение лица.
+trouble|проблема / неприятность|Help me, I'm in trouble!|Помоги мне, у меня неприятности!
+spend|тратить / проводить (время)|I spend a lot of money on clothes.|Я трачу много денег на одежду.
+north|север|It's cold in the north of Russia.|На севере России холодно.
+ceremony|церемония|The wedding ceremony starts at noon.|Свадебная церемония начинается в полдень.
+wear|носить (одежду)|We wear a uniform at school.|В школе мы носим форму.
+aunt|тётя|My father's sister is my aunt.|Сестра моего папы — моя тётя.
+witch|ведьма|The witch flies on a broom.|Ведьма летает на метле.
+unusual|необычный|Blue is an unusual colour for food.|Синий — необычный цвет для еды.
+variety|разнообразие|The café has a variety of cakes.|В кафе большое разнообразие тортов.
+stage|этап / сцена|The first stage of the project is over.|Первый этап проекта завершён.
+forever|навсегда|We will be friends forever.|Мы будем друзьями навсегда.
+# 5
+competition|соревнование / конкурс|She won first prize in the competition.|Она заняла первое место в конкурсе.
+guard|охранник|The guard stands at the palace door.|Охранник стоит у дверей дворца.
+vote|голосовать|People vote for the best singer.|Люди голосуют за лучшего певца.
+cartoon|мультфильм|My brother is watching a cartoon.|Мой брат смотрит мультфильм.
+lyrics|текст песни|I know the lyrics of this song.|Я знаю слова этой песни.
+upstairs|на верхнем этаже / наверх|The bedrooms are upstairs.|Спальни находятся на верхнем этаже.
+argue|спорить / ссориться|My neighbours argue every evening.|Мои соседи ссорятся каждый вечер.
+forecast|прогноз|The weather forecast says it will snow.|Прогноз погоды обещает снег.
+foggy|туманный|It's foggy, I can't see the road.|Туманно, я не вижу дорогу.
+changeable|переменчивый|The weather in spring is changeable.|Погода весной переменчивая.
+inhabitants|жители|The village has only 200 inhabitants.|В деревне всего 200 жителей.
+accessible|доступный (легко попасть)|The museum is accessible by bus.|До музея легко добраться на автобусе.
+route|маршрут|This is the shortest route to school.|Это самый короткий маршрут до школы.
+sunscreen|солнцезащитный крем|Use sunscreen on the beach.|Пользуйся солнцезащитным кремом на пляже.
+include|включать (в себя)|Does the price include breakfast?|Цена включает завтрак?
+entrance|вход|Let's meet at the entrance to the park.|Давай встретимся у входа в парк.
+parliament|парламент|The British parliament is in London.|Британский парламент находится в Лондоне.
+helmet|шлем|Wear a helmet when you ride a bike.|Надевай шлем, когда едешь на велосипеде.
+customer|покупатель / клиент|The customer is paying for her shoes.|Покупательница платит за свои туфли.
+audition|прослушивание / пробы|The actress has an audition for a film.|У актрисы пробы на роль в фильме.
+else|ещё|Would you like anything else?|Хотите что-нибудь ещё?
+into|в (внутрь)|The cat jumps into the box.|Кошка запрыгивает в коробку.
+in public|на публике|I don't like singing in public.|Я не люблю петь на публике.
+bark|лаять|Dogs bark at the postman.|Собаки лают на почтальона.
+loud|громкий|The music is too loud!|Музыка слишком громкая!
+annoying|раздражающий|That noise is really annoying.|Этот шум очень раздражает.
+view|вид|The hotel has a view of the sea.|Из отеля открывается вид на море.
+central|центральный|We live near Central Park.|Мы живём рядом с Центральным парком.
+century|век|We live in the 21st century.|Мы живём в двадцать первом веке.
+parade|парад|Soldiers march in the parade.|Солдаты маршируют на параде.
+close-up|крупный план|Take a close-up of the flower.|Сними цветок крупным планом.
+funfair|парк аттракционов|Children love the rides at the funfair.|Дети обожают карусели в парке аттракционов.
+price|цена|The price of the dress is 50 dollars.|Цена этого платья — 50 долларов.
+trousers|брюки|He is wearing black trousers.|На нём чёрные брюки.
+apply|обращаться / подавать заявку|You can apply for this job online.|На эту работу можно подать заявку онлайн.
+neighbour|сосед|Our neighbour lives next door.|Наш сосед живёт за соседней дверью.
+noisy|шумный|The street is very noisy at night.|Улица ночью очень шумная.
+awful|ужасный|The food was awful, I didn't eat it.|Еда была ужасной, я не стала есть.
+downstairs|на нижнем этаже / вниз|The kitchen is downstairs.|Кухня находится на нижнем этаже.
+grey|серый|The sky is grey today.|Небо сегодня серое.
+guide|гид / путеводитель|The guide shows tourists the city.|Гид показывает туристам город.
+conversation|разговор / беседа|We had a long conversation on the phone.|У нас был долгий разговор по телефону.
+discover|открывать / обнаруживать|Travel helps you discover new places.|Путешествия помогают открывать новые места.
+performer|исполнитель / артист|The street performer sings and dances.|Уличный артист поёт и танцует.
+attend|посещать|Fifty students attend this course.|Этот курс посещают пятьдесят студентов.
+windy|ветреный|It's windy, hold your hat!|Ветрено, держи шляпу!
+wheel|колесо|The bike has a broken wheel.|У велосипеда сломано колесо.
+cathedral|собор|The old cathedral has a tall tower.|У старого собора высокая башня.
+shop assistant|продавец|The shop assistant helps me find my size.|Продавец помогает мне найти мой размер.
+# 6
+traditional|традиционный|She is wearing a traditional dress.|На ней традиционное платье.
+sell|продавать|They sell flowers at the market.|На рынке продают цветы.
+toward|к / в сторону|The dog is running toward me.|Собака бежит в мою сторону.
+through|через / сквозь|The train goes through a tunnel.|Поезд едет через туннель.
+hate|ненавидеть|I hate getting up early.|Я ненавижу рано вставать.
+hemisphere|полушарие|Australia is in the southern hemisphere.|Австралия — в Южном полушарии.
+rise|подниматься / расти|I like to watch the sun rise.|Я люблю смотреть, как поднимается солнце.
+least|наименьший / меньше всех|Maths is my least favourite subject.|Математика — мой наименее любимый предмет.
+allergy|аллергия|He has an allergy to cats.|У него аллергия на кошек.
+dark|тёмный|Turn on the light, it's dark.|Включи свет, темно.
+free|свободный / бесплатный|The museum is free on Sundays.|По воскресеньям музей бесплатный.
+bedtime|время сна|Nine o'clock is the children's bedtime.|Девять часов — детям пора спать.
+keyboard|клавиатура|I type on the keyboard very fast.|Я очень быстро печатаю на клавиатуре.
+violin|скрипка|She plays the violin in an orchestra.|Она играет на скрипке в оркестре.
+download|скачивать|You can download the song for free.|Песню можно скачать бесплатно.
+tune|мелодия|I can't forget that tune.|Не могу забыть эту мелодию.
+female|женский / женщина|There are ten female singers here.|Здесь десять певиц-женщин.
+documentary|документальный фильм|We watched a documentary about whales.|Мы посмотрели документальный фильм о китах.
+mind|разум / ум|Music is good for the body and mind.|Музыка полезна для тела и ума.
+trumpeter|трубач|The trumpeter plays jazz in a club.|Трубач играет джаз в клубе.
+tenth|десятый|October is the tenth month.|Октябрь — десятый месяц.
+psychologist|психолог|A psychologist helps people with problems.|Психолог помогает людям с проблемами.
+habits|привычки|Good habits make you healthy.|Хорошие привычки делают тебя здоровым.
+valuable|ценный|This old violin is very valuable.|Эта старая скрипка очень ценная.
+instead|вместо (этого)|No tea? I'll have juice instead.|Чая нет? Тогда вместо него я выпью сок.
+leave|уходить / оставлять|I leave home at eight o'clock.|Я выхожу из дома в восемь часов.
+desert|пустыня|Camels live in the desert.|Верблюды живут в пустыне.
+ordinal|порядковое (числительное)|"First" is an ordinal number.|«Первый» — порядковое числительное.
+dislike|не любить|I dislike cold weather.|Я не люблю холодную погоду.
+excitement|восторг / волнение|The kids jumped with excitement.|Дети прыгали от восторга.
+label|этикетка / называть|Read the label on the bottle.|Прочитай этикетку на бутылке.
+miserable|несчастный|She feels miserable without her friends.|Она чувствует себя несчастной без друзей.
+probably|возможно / вероятно|He's not here, he's probably at home.|Его здесь нет, вероятно, он дома.
+section|раздел|Read the first section of the article.|Прочитай первый раздел статьи.
+each|каждый|We speak on the phone each day.|Мы говорим по телефону каждый день.
+compare|сравнивать|Compare the two pictures.|Сравни две картинки.
+stream|ручей / поток|Fish swim in the clear stream.|В чистом ручье плавает рыба.
+opinion|мнение|In my opinion, the film is great.|По моему мнению, фильм отличный.
+male|мужской / мужчина|A bull is a male animal.|Бык — животное мужского пола.
+tonight|сегодня вечером|Let's go to the cinema tonight.|Давай сходим в кино сегодня вечером.
+forget|забывать|Don't forget your umbrella!|Не забудь зонт!
+novel|роман (книга)|She is reading a novel by Jane Austen.|Она читает роман Джейн Остин.
+consider|рассматривать / считать|I consider her my best friend.|Я считаю её своей лучшей подругой.
+necessary|необходимый|Is it necessary to book a table?|Необходимо ли бронировать столик?
+science|наука|Physics is a difficult science.|Физика — трудная наука.
+rest|отдыхать|You're tired, you need to rest.|Ты устала, тебе нужно отдохнуть.
+e-reader|электронная книга|I read all my books on an e-reader.|Я читаю все книги на электронной читалке.
+decide|решать|I can't decide what to wear.|Не могу решить, что надеть.
+field|поле|Cows are eating grass in the field.|Коровы едят траву в поле.
+silver|серебро / серебряный|She has silver earrings.|У неё серебряные серёжки.
+palace|дворец|The queen lives in a palace.|Королева живёт во дворце.
+whether|ли|I don't know whether he is coming.|Я не знаю, придёт ли он.
+energize|заряжать энергией|Fast songs energize me in the morning.|Быстрые песни заряжают меня энергией утром.
+warm|тёплый|Put on a warm sweater.|Надень тёплый свитер.
+celebration|праздник|My birthday celebration is on Saturday.|Праздник в честь моего дня рождения в субботу.
+bit|немного / кусочек|I'm a bit tired today.|Я сегодня немного устала.
+peaceful|мирный / спокойный|The village is quiet and peaceful.|В деревне тихо и спокойно.
+housework|домашняя работа (уборка)|I hate housework, especially cleaning.|Ненавижу работу по дому, особенно уборку.
+accordion|аккордеон|My grandfather plays the accordion.|Мой дедушка играет на аккордеоне.
+acoustic|акустический|He plays an acoustic guitar.|Он играет на акустической гитаре.
+yacht|яхта|The millionaire has a white yacht.|У миллионера белая яхта.
+terrible|ужасный / страшный|I have a terrible headache.|У меня ужасно болит голова.
+busker|уличный музыкант|The busker plays guitar in the street.|Уличный музыкант играет на гитаре на улице.
+thumb|большой палец|I hurt my thumb with a hammer.|Я ударила молотком большой палец.
+even days|чётные дни|I go to the gym on even days.|Я хожу в спортзал по чётным дням.
+definitely|точно / определённо|I will definitely come to your party.|Я точно приду на твою вечеринку.
+emotional|эмоциональный|The end of the film is very emotional.|Конец фильма очень эмоциональный.
+gradual|постепенный|Learning a language is a gradual process.|Изучение языка — постепенный процесс.
+# 7
+self-portrait|автопортрет|The artist painted a self-portrait.|Художник написал автопортрет.
+unpopular|непопулярный|He was unpopular at school.|В школе он был непопулярен.
+criteria|критерии|What are the criteria for a good photo?|Каковы критерии хорошей фотографии?
+oil stick|масляная пастель|He draws with a red oil stick.|Он рисует красной масляной пастелью.
+still|всё ещё / неподвижный|Is it still raining?|Дождь всё ещё идёт?
+downtown|центр города|The big shops are downtown.|Большие магазины — в центре города.
+mentor|наставник|My first teacher was my mentor.|Моя первая учительница была моим наставником.
+white-dominated|преимущественно белый|He was a star in a white-dominated art world.|Он был звездой в преимущественно белом мире искусства.
+influence|влияние|Picasso had a big influence on art.|Пикассо оказал большое влияние на искусство.
+direct|прямой / направлять|Is there a direct flight to Paris?|Есть ли прямой рейс до Парижа?
+dead|мёртвый|The flowers are dead, they need water.|Цветы засохли, им нужна была вода.
+ticket|билет|I bought a ticket for the concert.|Я купила билет на концерт.
+unfortunately|к сожалению|Unfortunately, we missed the train.|К сожалению, мы опоздали на поезд.
+regularly|регулярно|She regularly goes to the dentist.|Она регулярно ходит к стоматологу.
+check-in|регистрация|The check-in desk is on the left.|Стойка регистрации слева.
+lucky|удачливый / везучий|Seven is my lucky number.|Семь — моё счастливое число.
+explain|объяснять|Can you explain this word to me?|Можешь объяснить мне это слово?
+luggage|багаж|Our luggage is very heavy.|Наш багаж очень тяжёлый.
+carry-on|ручная кладь|You can take one carry-on bag.|Можно взять одну сумку ручной клади.
+notice|замечать / извещение|Did you notice her new haircut?|Ты заметила её новую стрижку?
+press|пресса|The press wrote about the exhibition.|Пресса написала о выставке.
+incredible|невероятный|The show was incredible!|Шоу было невероятным!
+countdown|обратный отсчёт|The countdown begins: three, two, one!|Начинается обратный отсчёт: три, два, один!
+special|особый / специальный|Today is a special day, it's my birthday.|Сегодня особый день — мой день рождения.
+corner|угол|The café is on the corner.|Кафе находится на углу.
+straight|прямой / прямо|Go straight, then turn left.|Идите прямо, затем поверните налево.
+relationship|отношения / связь|I have a good relationship with my mum.|У меня хорошие отношения с мамой.
+famous|знаменитый|The Mona Lisa is a famous painting.|«Мона Лиза» — знаменитая картина.
+born|рождённый|I was born in Nukus.|Я родилась в Нукусе.
+psychiatric|психиатрический|She works in a psychiatric hospital.|Она работает в психиатрической больнице.
+graffiti|граффити|There is colourful graffiti on the wall.|На стене яркое граффити.
+fame|слава / известность|He found fame at the age of twenty.|Он обрёл славу в двадцать лет.
+racism|расизм|Racism hurts people, we must stop it.|Расизм ранит людей, мы должны его остановить.
+drug|лекарство / наркотик|Scientists tested a new drug for flu.|Учёные испытали новое лекарство от гриппа.
+crown|корона|The queen wore a gold crown.|На королеве была золотая корона.
+invent|изобретать|Who will invent a flying car?|Кто изобретёт летающую машину?
+mistake|ошибка|I made a mistake in my homework.|Я сделала ошибку в домашней работе.
+blogger|блогер|The blogger posts a video every day.|Блогер выкладывает видео каждый день.
+gate|выход на посадку / ворота|Passengers, please go to gate twelve.|Пассажиры, пройдите к двенадцатому выходу.
+coconut|кокос|Monkeys can open a coconut.|Обезьяны умеют открывать кокос.
+backpack|рюкзак|My books are in my backpack.|Мои книги в рюкзаке.
+airline|авиакомпания|Which airline do you fly with?|Какой авиакомпанией ты летишь?
+immediately|немедленно|Call the doctor immediately!|Немедленно вызовите врача!
+spare|запасной|Do you have a spare pen?|У тебя есть запасная ручка?
+extra|дополнительный|I need an extra blanket, it's cold.|Мне нужно дополнительное одеяло, холодно.
+seat|место / сиденье|I'd like a window seat, please.|Мне место у окна, пожалуйста.
+fault|вина|Sorry, it was my fault.|Прости, это была моя вина.
+firework|фейерверк|A bright firework lit up the sky.|Яркий фейерверк осветил небо.
+memorable|запоминающийся|Our trip to Rome was memorable.|Наша поездка в Рим была запоминающейся.
+dilemma|дилемма|Go or stay? What a dilemma!|Уйти или остаться? Вот так дилемма!
+traffic lights|светофор|Stop, the traffic lights are red!|Стой, на светофоре красный!
+polite|вежливый|Be polite and say "please".|Будь вежливой и говори «пожалуйста».
+complicate|усложнять|Don't complicate a simple task.|Не усложняй простую задачу.
+caption|подпись (к фото)|Write a funny caption for the photo.|Придумай смешную подпись к фото.
+acrylic|акрил / акриловый|She painted it with acrylic paint.|Она нарисовала это акриловой краской.
+fluent|свободно говорящий / беглый|She is fluent in three languages.|Она свободно говорит на трёх языках.
+inspire|вдохновлять|Good books inspire me to write.|Хорошие книги вдохновляют меня писать.
+message|сообщение|I got a message from my friend.|Я получила сообщение от подруги.
+addict|зависимый человек|He is a coffee addict, five cups a day!|Он кофеман: пять чашек в день!
+compose|сочинять / составлять|Mozart could compose music at five.|Моцарт в пять лет умел сочинять музыку.
+alive|живой|The old tree is still alive.|Старое дерево ещё живо.
+expression|выражение|Look at the expression on her face!|Посмотри на выражение её лица!
+flight|полёт / рейс|Our flight to Rome was late.|Наш рейс в Рим задержался.
+hug|обнимать / объятие|Come here and give me a hug!|Иди сюда и обними меня!
+confirmation|подтверждение|I got a confirmation email from the hotel.|Мне пришло письмо с подтверждением из отеля.
+horrified|в ужасе|She was horrified by the spider.|Она была в ужасе от паука.
+helpful|полезный / готовый помочь|The hotel staff were very helpful.|Персонал отеля был очень отзывчивым.
+onto|на (поверхность)|The cat jumped onto the table.|Кошка запрыгнула на стол.
+underwear|нижнее бельё|Pack socks and clean underwear.|Упакуй носки и чистое бельё.
+sweater|свитер|My grandma made me a wool sweater.|Бабушка связала мне шерстяной свитер.
+lift|лифт / поднимать|Take the lift to the tenth floor.|Поднимись на лифте на десятый этаж.
+suddenly|вдруг / внезапно|Suddenly, the lights went out.|Вдруг погас свет.
+careful|осторожный|She is a careful driver.|Она осторожный водитель.
+diary|дневник|Anne wrote in her diary every day.|Анна писала в дневнике каждый день.
+landlady|хозяйка (квартиры)|I pay my landlady every month.|Я плачу хозяйке квартиры каждый месяц.
+church|церковь|They got married in a small church.|Они поженились в маленькой церкви.
+episode|эпизод / серия|I watched the last episode yesterday.|Вчера я посмотрела последнюю серию.
+# 8
+murder|убийство|The detective story begins with a murder.|Детектив начинается с убийства.
+pale|бледный|You look pale, are you ill?|Ты бледная, ты заболела?
+focus|фокус / сосредоточиться|Turn off your phone and focus.|Выключи телефон и сосредоточься.
+kill|убивать|Cold weather can kill plants.|Холодная погода может погубить растения.
+advertisement|реклама / объявление|I saw an advertisement for a new phone.|Я видела рекламу нового телефона.
+rent|аренда / снимать жильё|We want to rent a house by the sea.|Мы хотим снять дом у моря.
+local|местный|The local people are very friendly.|Местные жители очень дружелюбные.
+condition|условие / состояние|The old car is in good condition.|Старая машина в хорошем состоянии.
+silent|тихий / молчаливый|The house was dark and silent.|В доме было темно и безмолвно.
+royal|королевский|The royal family lives in a palace.|Королевская семья живёт во дворце.
+sudden|внезапный|There was a sudden noise upstairs.|Наверху раздался внезапный шум.
+weird|странный / жуткий|I had a weird dream last night.|Прошлой ночью мне приснился странный сон.
+cupboard|шкаф для посуды / буфет|The plates are in the cupboard.|Тарелки в шкафу для посуды.
+staff|персонал / сотрудники|The hotel has a staff of twenty.|В отеле двадцать сотрудников.
+mirror|зеркало|She looked at herself in the mirror.|Она посмотрела на себя в зеркало.
+vase|ваза|Put the roses in a vase.|Поставь розы в вазу.
+fireplace|камин|We sat by the warm fireplace.|Мы сидели у тёплого камина.
+fiction|фантастика / вымысел|I love science fiction films.|Я люблю научно-фантастические фильмы.
+intelligent|умный / разумный|Dolphins are very intelligent animals.|Дельфины — очень умные животные.
+future|будущее|Nobody knows the future.|Никто не знает будущего.
+try|пробовать / пытаться|Try this soup, it's really good.|Попробуй этот суп, он очень вкусный.
+scientist|учёный|The scientist works in a laboratory.|Учёный работает в лаборатории.
+victim|жертва|The police found the victim's phone.|Полиция нашла телефон жертвы.
+inspector|инспектор|The inspector asked us many questions.|Инспектор задал нам много вопросов.
+truth|правда|Tell me the truth, don't lie!|Скажи мне правду, не ври!
+robbery|ограбление|There was a robbery at the bank.|В банке произошло ограбление.
+furniture|мебель|The only furniture is a bed and a table.|Из мебели только кровать и стол.
+low|низкий|The table is low, children can use it.|Стол низкий, им могут пользоваться дети.
+beer|пиво|Germany is famous for its beer.|Германия знаменита своим пивом.
+believe|верить|Do you believe in ghosts?|Ты веришь в привидения?
+haunt|являться, преследовать (о призраках)|Ghosts haunt this old castle.|В этом старом замке являются призраки.
+cricket|крикет / сверчок|Cricket is a popular sport in India.|Крикет — популярный спорт в Индии.
+float|плавать (на поверхности)|Wood can float on water.|Дерево может плавать на поверхности воды.
+movement|движение|I saw a movement behind the curtain.|Я увидела движение за шторой.
+guest|гость|The guest slept in room eleven.|Гость спал в одиннадцатом номере.
+scream|крик / кричать|I heard a loud scream in the night.|Ночью я услышала громкий крик.
+back|назад / спина|I'll be back in five minutes.|Я вернусь назад через пять минут.
+hall|зал / прихожая|Leave your coat in the hall.|Оставь пальто в прихожей.
+detective|детектив|Sherlock Holmes is a famous detective.|Шерлок Холмс — знаменитый детектив.
+appear|появляться|Stars appear in the sky at night.|Ночью на небе появляются звёзды.
+mention|упоминать|Did he mention my name?|Он упоминал моё имя?
+dead|мёртвый|They found a dead bird in the garden.|Они нашли в саду мёртвую птицу.
+solve|решать (загадку, проблему)|Can you solve this mystery?|Можешь разгадать эту загадку?
+noise|шум|What was that noise?|Что это был за шум?
+suspect|подозреваемый / подозревать|The police think he is a suspect.|Полиция считает его подозреваемым.
+secretary|секретарь|The secretary answers the phone.|Секретарь отвечает на звонки.
+suspicious|подозрительный|A suspicious man is watching our house.|Подозрительный человек следит за нашим домом.
+dishwasher|посудомоечная машина|Put the dirty plates in the dishwasher.|Положи грязные тарелки в посудомойку.
+sofa|диван|We watch TV on the sofa.|Мы смотрим телевизор на диване.
+pub|паб|The village has one shop and one pub.|В деревне один магазин и один паб.
+balcony|балкон|There are flowers on the balcony.|На балконе цветы.
+ghosts|призраки|My sister is afraid of ghosts.|Моя сестра боится призраков.
+during|в течение / во время|It rained during the night.|Ночью шёл дождь.
+tap|кран / стук|Turn off the tap, don't waste water.|Закрой кран, не трать воду.
+wardrobe|шкаф для одежды / гардероб|My dresses are in the wardrobe.|Мои платья в гардеробе.
+charity|благотворительность|She gives money to charity.|Она жертвует деньги на благотворительность.
+painter|художник / маляр|The painter sold his first picture.|Художник продал свою первую картину.
+tie|галстук / связывать|Dad wears a tie to work.|Папа носит на работу галстук.
+ago|тому назад|I saw her two days ago.|Я видела её два дня тому назад.
+crime|преступление|Stealing is a crime.|Воровство — это преступление.
+private|частный / личный|This is a private beach.|Это частный пляж.
+influence|влияние|Friends have a strong influence on us.|Друзья оказывают на нас сильное влияние.
+character|персонаж / характер|Who is your favourite film character?|Кто твой любимый персонаж фильма?
+strong|сильный|He is strong, he can carry the box.|Он сильный, он может нести коробку.
+stay|оставаться / пребывание|Would you like to stay for dinner?|Не хочешь остаться на ужин?
+# 9
+tin|консервная банка / олово|Open a tin of tuna.|Открой банку тунца.
+snack|перекус / закуска|An apple is a healthy snack.|Яблоко — полезный перекус.
+extra|дополнительный|A pizza with extra cheese, please.|Пиццу с дополнительным сыром, пожалуйста.
+recently|недавно|Have you seen her recently?|Ты её недавно видела?
+mention|упоминать|Don't mention food, I'm hungry!|Не упоминай еду, я голодная!
+prepare|готовить / подготавливать|I prepare lunch for my family.|Я готовлю обед для своей семьи.
+peas|горох / горошек|Peas are small, round and green.|Горошек маленький, круглый и зелёный.
+steak|стейк|He ordered a steak with potatoes.|Он заказал стейк с картошкой.
+fresh|свежий|This bread is fresh and warm.|Этот хлеб свежий и тёплый.
+fascinating|увлекательный / очаровательный|The story of chocolate is fascinating.|История шоколада очень увлекательна.
+behave|вести себя|The children behave well at school.|В школе дети хорошо себя ведут.
+remove|удалять / убирать|Remove your shoes at the door.|Снимите обувь у двери.
+average|средний|My average mark is four.|Моя средняя оценка — четыре.
+voyage|морское путешествие|The ship began its long voyage.|Корабль начал своё долгое морское путешествие.
+cans|жестяные банки|We bought six cans of cola.|Мы купили шесть банок колы.
+quite|довольно / вполне|The soup is quite salty.|Суп довольно солёный.
+packet|пакет / пачка|I need a packet of rice.|Мне нужна пачка риса.
+millionaire|миллионер|He won the game and became a millionaire.|Он выиграл игру и стал миллионером.
+wetter|более влажный|April is wetter than July.|Апрель более дождливый, чем июль.
+lose|терять / проигрывать|I always lose my keys.|Я вечно теряю ключи.
+omelet|омлет|You need eggs to make an omelet.|Чтобы сделать омлет, нужны яйца.
+piece|кусок / кусочек|Would you like a piece of cake?|Хочешь кусочек торта?
+order|заказ, порядок / заказывать|Are you ready to order?|Вы готовы сделать заказ?
+restaurateurs|рестораторы|Restaurateurs open new cafés every year.|Рестораторы каждый год открывают новые кафе.
+hashtag|хэштег|Add a hashtag to your post.|Добавь хэштег к своему посту.
+ingredient|ингредиент|Sugar is the main ingredient of candy.|Сахар — главный ингредиент конфет.
+container|контейнер / ёмкость|Keep the salad in a plastic container.|Храни салат в пластиковом контейнере.
+cereal|хлопья / злаки|I have cereal with milk for breakfast.|На завтрак я ем хлопья с молоком.
+reception|приёмная / стойка регистрации|Leave your key at reception.|Оставьте ключ на стойке регистрации.
+scientific|научный|It's a scientific fact.|Это научный факт.
+solarium|солярий|She got a tan in a solarium.|Она загорела в солярии.
+carpet|ковёр|The cat is lying on the carpet.|Кошка лежит на ковре.
+oxygen|кислород|We need oxygen to breathe.|Чтобы дышать, нам нужен кислород.
+spoon|ложка|Eat your soup with a spoon.|Ешь суп ложкой.
+fizzy|шипучий / газированный|I don't like fizzy drinks.|Я не люблю газированные напитки.
+takeaway|еда на вынос|Let's get a takeaway tonight.|Давай возьмём сегодня еду на вынос.
+quizzes|викторины|I love TV quizzes with hard questions.|Обожаю телевикторины со сложными вопросами.
+contestant|участник конкурса|The contestant answered every question.|Участник конкурса ответил на все вопросы.
+virtual|виртуальный|We took a virtual tour of the museum.|Мы прошли виртуальную экскурсию по музею.
+cheat|списывать / обманывать|It's wrong to cheat in exams.|Списывать на экзаменах нехорошо.
+addict|зависимый человек|My brother is a real game addict.|Мой брат по-настоящему зависим от игр.
+seafood|морепродукты|I love seafood, especially shrimps.|Я люблю морепродукты, особенно креветки.
+lettuce|салатный лист|Put some lettuce in the sandwich.|Положи в сэндвич салатный лист.
+unhealthy|нездоровый / вредный|Chips are tasty but unhealthy.|Чипсы вкусные, но вредные.
+occasion|случай / повод|A wedding is a special occasion.|Свадьба — это особый случай.
+main|главный / основной|For my main course I'd like fish.|На основное блюдо я бы хотела рыбу.
+expression|выражение|"Piece of cake" is an English expression.|«Piece of cake» — английское выражение.
+crisp|хрустящий|I love fresh, crisp apples.|Я люблю свежие хрустящие яблоки.
+sure|уверенный|Are you sure? Yes, I am.|Ты уверена? Да, уверена.
+evidence|улика / доказательство|There is no evidence that he did it.|Нет доказательств, что это сделал он.
+salary|заработная плата|She gets her salary once a month.|Она получает зарплату раз в месяц.
+stain|пятно|There is a coffee stain on my shirt.|У меня на рубашке пятно от кофе.
+muscle|мышца / мускул|The heart is a muscle.|Сердце — это мышца.
+sugar|сахар|Do you take sugar in your tea?|Ты кладёшь в чай сахар?
+biscuits|печенье|We have tea and biscuits at five.|В пять мы пьём чай с печеньем.
+crisps|чипсы|He ate a big bag of crisps.|Он съел большой пакет чипсов.
+guess|угадывать / предположение|Guess what's in the box!|Угадай, что в коробке!
+wolf|волк|A wolf looks like a big grey dog.|Волк похож на большую серую собаку.
+keep|держать / сохранять|Keep the milk in the fridge.|Храни молоко в холодильнике.
+wherever|где бы ни / куда бы ни|I'll follow you wherever you go.|Я пойду за тобой, куда бы ты ни пошла.
+# 10
+cathedral|собор|Is there a cathedral in this city?|В этом городе есть собор?
+railway|железная дорога|The railway station is near the hotel.|Железнодорожный вокзал рядом с отелем.
+cosmopolitan|космополитический / многонациональный|London is a very cosmopolitan city.|Лондон — очень многонациональный город.
+safe|безопасный / сейф|Is it safe to walk here at night?|Безопасно ли здесь гулять ночью?
+uniform|униформа / форма|The police officer is in uniform.|Полицейский одет в форму.
+footstep|шаг / звук шага|I heard a footstep behind me.|Я услышала за спиной звук шага.
+through|через / сквозь|We walked through the forest.|Мы шли через лес.
+succeed|добиться успеха / преуспеть|Work hard and you will succeed.|Трудись, и ты добьёшься успеха.
+preserve|сохранять / оберегать|We must preserve old buildings.|Мы должны сохранять старые здания.
+consider|рассматривать / считать|Please consider my idea.|Пожалуйста, рассмотри мою идею.
+reservation|бронирование / заказ|I'd like to make a reservation for dinner.|Я хотела бы забронировать столик на ужин.
+spade|лопата / пики (масть)|Dad is digging the garden with a spade.|Папа копает огород лопатой.
+fortune|удача / богатство / судьба|He made a fortune in the oil business.|Он нажил богатство на нефти.
+adapt|адаптироваться / приспосабливаться|Animals adapt to the cold.|Животные приспосабливаются к холоду.
+predict|предсказывать|Nobody can predict the future.|Никто не может предсказать будущее.
+nonsense|чепуха / абсурд|Don't talk nonsense!|Не говори чепуху!
+reply|ответ / отвечать|She didn't reply to my email.|Она не ответила на моё письмо.
+continent|континент / материк|Africa is a hot continent.|Африка — жаркий континент.
+chip|чип / осколок|There is a tiny chip in every phone.|В каждом телефоне есть крошечный чип.
+honeymoon|медовый месяц|They went to Paris on their honeymoon.|Медовый месяц они провели в Париже.
+bridge|мост|The bridge crosses the river.|Мост пересекает реку.
+cross|пересекать / крест|Look left before you cross the road.|Посмотри налево, прежде чем переходить дорогу.
+gap|пробел / щель|Write the word in the gap.|Впиши слово в пробел.
+pray|молиться|People go to the mosque to pray.|Люди ходят в мечеть молиться.
+frighten|пугать|Loud noises frighten my cat.|Громкие звуки пугают мою кошку.
+leave|покидать / оставлять|What time does the train leave?|Во сколько уходит поезд?
+nervous|нервный / волнующийся|I'm nervous before every exam.|Я нервничаю перед каждым экзаменом.
+previous|предыдущий|The previous lesson was easier.|Предыдущий урок был легче.
+note|записка / примечание|She left a note on the fridge.|Она оставила записку на холодильнике.
+recommend|рекомендовать|Can you recommend a good hotel?|Можете порекомендовать хороший отель?
+rent|аренда / снимать жильё|The rent for this flat is high.|Аренда этой квартиры дорогая.
+joker|джокер / шутник|There is a joker in every pack of cards.|В каждой колоде карт есть джокер.
+suspicious|подозрительный|This email looks suspicious, don't open it.|Это письмо подозрительное, не открывай его.
+luxuriously|роскошно|They live luxuriously in a big villa.|Они роскошно живут на большой вилле.
+properly|правильно / должным образом|Close the door properly.|Закрой дверь как следует.
+calmly|спокойно|She answered the question calmly.|Она спокойно ответила на вопрос.
+pretend|притворяться|Children pretend to be animals.|Дети притворяются животными.
+suit|костюм / подходить|He wore a black suit to the wedding.|На свадьбу он надел чёрный костюм.
+mushrooms|грибы|We pick mushrooms in the forest.|Мы собираем в лесу грибы.
+candlesticks|подсвечники|Two silver candlesticks stood on the table.|На столе стояли два серебряных подсвечника.
+square|площадь / квадрат|We met in the main square.|Мы встретились на главной площади.
+road|дорога|There are no cars on the road.|На дороге нет машин.
+lorry|грузовик|A lorry is bigger than a car.|Грузовик больше легковой машины.
+side|сторона / бок|The bank is on the other side.|Банк на другой стороне.
+advert|реклама / объявление|I saw your advert in the newspaper.|Я видел ваше объявление в газете.
+journey|путешествие / поездка|The journey by train took ten hours.|Поездка на поезде заняла десять часов.
+challenge|вызов / сложная задача|Climbing this mountain is a challenge.|Подняться на эту гору — настоящий вызов.
+founder|основатель|Who is the founder of this company?|Кто основатель этой компании?
+adventure|приключение|Our trip to the jungle was an adventure.|Наша поездка в джунгли была приключением.
+important|важный|I have an important meeting today.|У меня сегодня важная встреча.
+shuffle|тасовать / перемешивать|Shuffle the cards before the game.|Перетасуй карты перед игрой.
+ace|туз|The ace is the highest card.|Туз — самая старшая карта.
+prepare|готовить / подготавливать|You must prepare for the interview.|Ты должна подготовиться к собеседованию.
+asparagus|спаржа|Asparagus is a long green vegetable.|Спаржа — длинный зелёный овощ.
+judge|судья / судить|The judge sent him to prison.|Судья отправил его в тюрьму.
+proud|гордый|Your parents are proud of you.|Твои родители гордятся тобой.
+moustache|усы|My grandpa has a big moustache.|У моего дедушки большие усы.
+beer|пиво|My uncle doesn't drink beer.|Мой дядя не пьёт пиво.
+guesthouse|гостевой дом|We stayed in a cosy guesthouse.|Мы жили в уютном гостевом доме.
+kennel|будка / питомник|Our dog sleeps in a kennel.|Наша собака спит в будке.
+# 11
+shock|шок / шокировать|The bad news was a shock.|Плохая новость стала шоком.
+mention|упоминать|She didn't mention the party.|Она не упомянула о вечеринке.
+portion|порция / часть|A small portion of rice, please.|Маленькую порцию риса, пожалуйста.
+patient|пациент / терпеливый|The doctor is talking to a patient.|Врач разговаривает с пациентом.
+huge|огромный|An elephant is a huge animal.|Слон — огромное животное.
+insurance|страхование / страховка|You need travel insurance.|Вам нужна туристическая страховка.
+shout|кричать / крик|Don't shout, I can hear you.|Не кричи, я тебя слышу.
+details|детали / подробности|Tell me all the details!|Расскажи мне все подробности!
+category|категория|Put each word in the right category.|Помести каждое слово в нужную категорию.
+bungee jump|прыжок с тарзанки|I'm afraid to do a bungee jump.|Я боюсь прыгать с тарзанки.
+lizard|ящерица|A green lizard is sitting on the stone.|На камне сидит зелёная ящерица.
+headline|заголовок (в новостях)|I read the headline in the newspaper.|Я прочитала заголовок в газете.
+genuinely|искренне / по-настоящему|He is genuinely happy for us.|Он искренне рад за нас.
+urgently|срочно|We urgently need a doctor.|Нам срочно нужен врач.
+cassette|кассета|My parents listened to music on a cassette.|Мои родители слушали музыку на кассете.
+underground|метро / подземный|I take the underground to work.|Я езжу на работу на метро.
+response|ответ / реакция|His response was very quick.|Его ответ был очень быстрым.
+platform|платформа / перрон|The train leaves from platform three.|Поезд отходит с третьей платформы.
+express|выражать / экспресс|Artists express feelings with colour.|Художники выражают чувства цветом.
+cousin|двоюродный брат / сестра|I have never met my cousin in Canada.|Я никогда не видела двоюродного брата из Канады.
+common|общий / обычный|We have a lot in common.|У нас много общего.
+paid|оплаченный|I have two weeks of paid holiday.|У меня две недели оплаченного отпуска.
+safe|безопасный / сейф|You are safe with me.|Со мной ты в безопасности.
+extra|дополнительный|The teacher gave us extra homework.|Учитель дал нам дополнительное задание.
+subway|метро (амер.)|The New York subway is very old.|Метро Нью-Йорка очень старое.
+explain|объяснять|I can explain everything!|Я могу всё объяснить!
+connect|соединять / связывать|This road will connect two cities.|Эта дорога соединит два города.
+list|список|Milk is on my shopping list.|Молоко есть в моём списке покупок.
+cruise|круиз|They went on a cruise by ship.|Они отправились в круиз на корабле.
+exhausting|изнурительный / утомительный|Working all night is exhausting.|Работать всю ночь утомительно.
+weak|слабый|I feel weak after my illness.|После болезни я чувствую себя слабой.
+encyclopedias|энциклопедии|We have ten encyclopedias at home.|У нас дома десять энциклопедий.
+intern|стажёр / интерн|The intern is learning from the doctors.|Стажёр учится у врачей.
+appointment|назначенная встреча / запись|I have an appointment with the dentist.|Я записана на приём к стоматологу.
+battery|батарея / аккумулятор|My phone battery is dead.|У моего телефона села батарея.
+van|фургон|He delivers bread in a white van.|Он развозит хлеб на белом фургоне.
+depend|зависеть|Children depend on their parents.|Дети зависят от родителей.
+leave|покидать / отпуск|Don't leave me alone!|Не оставляй меня одну!
+adult|взрослый|One adult and two children, please.|Один взрослый и двое детей, пожалуйста.
+serious|серьёзный|He never smiles, he's very serious.|Он никогда не улыбается, он очень серьёзный.
+manner|манера / поведение|She has a friendly manner.|У неё дружелюбная манера общения.
+informal|неформальный|"Hi" is an informal greeting.|«Hi» — неформальное приветствие.
+incredible|невероятный|I have some incredible news!|У меня невероятные новости!
+quit|бросать / увольняться|He wants to quit his job.|Он хочет уволиться с работы.
+polite|вежливый|The waiter was very polite.|Официант был очень вежлив.
+frighten|пугать|Horror films frighten me.|Фильмы ужасов меня пугают.
+bucket|ведро|Fill the bucket with water.|Наполни ведро водой.
+blind|слепой|The blind man has a guide dog.|У слепого мужчины есть собака-поводырь.
+terrible|ужасный|The weather is terrible today.|Погода сегодня ужасная.
+download|скачивать / загружать|Download the app and log in.|Скачай приложение и войди.
+landline|стационарный телефон|My grandma still uses a landline.|Моя бабушка всё ещё пользуется стационарным телефоном.
+forecast|прогноз|Did you hear the forecast for tomorrow?|Ты слышала прогноз на завтра?
+enormous|огромный / громадный|The whale is enormous!|Этот кит громадный!
+coach|тренер / междугородний автобус|Our football coach is very strict.|Наш тренер по футболу очень строгий.
+possible|возможный|Anything is possible if you try.|Возможно всё, если стараться.
+conversation|разговор / беседа|I heard their conversation on the bus.|Я услышала их разговор в автобусе.
+order|порядок, заказ / заказывать|Put the words in the right order.|Поставь слова в правильном порядке.
+heavy|тяжёлый|This bag is too heavy for me.|Эта сумка слишком тяжёлая для меня.
+insects|насекомые|Bees and ants are insects.|Пчёлы и муравьи — насекомые.
+# 12
+adventures|приключения|I like films about adventures.|Я люблю фильмы про приключения.
+account|аккаунт / счёт|I have an account on Instagram.|У меня есть аккаунт в Instagram.
+post|публикация / почта|Her last post got 500 likes.|Её последняя публикация набрала 500 лайков.
+asleep|спящий|I fell asleep during the film.|Я уснула во время фильма.
+specific|конкретный / специфический|Can you be more specific?|Можешь сказать конкретнее?
+lose|терять / проигрывать|We can't lose this game!|Мы не можем проиграть эту игру!
+theatre|театр|We saw a play at the theatre.|Мы посмотрели пьесу в театре.
+foreign|иностранный|English is a foreign language for me.|Английский для меня — иностранный язык.
+recording|запись (звука, видео)|Listen to the recording again.|Послушай запись ещё раз.
+worst|худший|It was the worst day of my life.|Это был худший день в моей жизни.
+appropriate|соответствующий / уместный|Jeans are not appropriate for a wedding.|Джинсы неуместны на свадьбе.
+incredible|невероятный|She told us an incredible story.|Она рассказала нам невероятную историю.
+pass the exam|сдать экзамен|I studied hard to pass the exam.|Я усердно училась, чтобы сдать экзамен.
+cruise|круиз|The cruise around Greece lasts a week.|Круиз вокруг Греции длится неделю.
+activity|занятие / активность|Dancing is my favourite activity.|Танцы — моё любимое занятие.
+receiver|получатель / трубка (телефона)|She picked up the receiver and said hello.|Она подняла трубку и сказала «алло».
+choose|выбирать|Choose a dress for the party.|Выбери платье для вечеринки.
+course|курс / блюдо|I'm taking a photography course.|Я прохожу курс фотографии.
+important|важный|Family is the most important thing.|Семья — самое важное.
+social media|социальные сети|I share photos on social media.|Я делюсь фото в социальных сетях.
+download|скачивать / загружать|It takes a minute to download the file.|Скачать файл можно за минуту.
+team|команда|Our team won the match.|Наша команда выиграла матч.
+delete|удалять|Don't delete my photos!|Не удаляй мои фотографии!
+congratulations|поздравления|Congratulations! You passed the test!|Поздравляю! Ты сдала тест!
+recently|недавно|I have recently moved to Tashkent.|Я недавно переехала в Ташкент.
+treasures|сокровища|Pirates hid their treasures on an island.|Пираты спрятали свои сокровища на острове.
+wonderful|замечательный / чудесный|We had a wonderful time together.|Мы чудесно провели время вместе.
+earn|зарабатывать|How much does a teacher earn?|Сколько зарабатывает учитель?
+trilogy|трилогия|I've read all three books of the trilogy.|Я прочитала все три книги трилогии.
+countryside|сельская местность|The air is clean in the countryside.|В сельской местности чистый воздух.
+biography|биография|I'm reading a biography of Princess Diana.|Я читаю биографию принцессы Дианы.
+electric|электрический|She drives an electric car.|Она водит электрический автомобиль.
+password|пароль|Never tell anyone your password.|Никогда никому не говори свой пароль.
+attachment|вложение / прикреплённый файл|Open the attachment in my email.|Открой вложение в моём письме.
+keep|держать / сохранять|Can you keep a secret?|Ты умеешь хранить секреты?
+together|вместе|We do our homework together.|Мы вместе делаем домашнюю работу.
+accommodation|жильё / размещение|The price includes flights and accommodation.|В цену входят перелёт и проживание.
+research|исследование / исследовать|I did some research before the trip.|Перед поездкой я провела небольшое исследование.
+trip|поездка|How was your trip to Samarkand?|Как прошла твоя поездка в Самарканд?
+instead of|вместо|Let's walk instead of taking a taxi.|Давай пройдёмся вместо того, чтобы брать такси.
+chart|диаграмма / график|Draw a chart with these numbers.|Нарисуй диаграмму с этими числами.
+match|матч / подходить по паре|Did you watch the tennis match?|Ты смотрела теннисный матч?
+audiobook|аудиокнига|I listen to an audiobook on the bus.|В автобусе я слушаю аудиокнигу.
+work friend|коллега, друг по работе|I have lunch with a work friend.|Я обедаю с подругой по работе.
+simple|простой|The recipe is simple, just three steps.|Рецепт простой, всего три шага.
+interested in|заинтересованный в|I'm interested in modern art.|Я интересуюсь современным искусством.
+encyclopedia|энциклопедия|Look it up in an encyclopedia.|Посмотри это в энциклопедии.
+professional|профессиональный|He is a professional dancer.|Он профессиональный танцор.
+prepare|готовить / подготавливать|Let's prepare a surprise for Mum.|Давай подготовим сюрприз для мамы.
+discover|обнаруживать / открывать|Scientists discover new stars every year.|Учёные каждый год открывают новые звёзды.
+fluently|бегло / свободно|I want to speak English fluently.|Я хочу свободно говорить по-английски.
+teenager|подросток|When I was a teenager, I loved rock.|Подростком я обожала рок.
+weakly|слабо|The sick girl smiled weakly.|Больная девочка слабо улыбнулась.
+solution|решение (проблемы)|Every problem has a solution.|У каждой проблемы есть решение.
+experience|опыт / впечатление|She has ten years of experience.|У неё десять лет опыта.
+share|делиться|Will you share your chocolate with me?|Поделишься со мной шоколадом?
+cheap|дешёвый|We found a cheap hotel near the beach.|Мы нашли дешёвый отель у пляжа.
+personal|личный / персональный|That's a very personal question.|Это очень личный вопрос.
+scenery|пейзаж / декорации|The mountain scenery is beautiful.|Горный пейзаж прекрасен.
+scarf|шарф|It's cold, put on a hat and scarf.|Холодно, надень шапку и шарф.
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NAMES=['','Знакомство','Вещи и чувства','Работа и кафе','Семья и время','Город и погода','Музыка и природа','Искусство и полёты','Детектив','Еда','Дороги и открытия','Метро и новости','Театр и интернет'];
+
+/* ---------- слова ---------- */
+const U=[[]];let W=[];
+for(const l of $('words').textContent.trim().split('\n')){if(l[0]=='#'){U.push([]);continue}const [en,ru,ex,exr]=l.split('|'),w={en,ru,ex,exr,u:U.length-1};w.id=w.u+':'+en;w.short=ru.replace(/ \(.*?\)/g,'').split(' / ')[0];U.at(-1).push(w);W.push(w)}
+const byId=Object.fromEntries(W.map(w=>[w.id,w]));
+const stops=u=>{const a=U[u],n=Math.round(a.length/6),r=[];for(let i=0;i<n;i++)r.push(a.slice(Math.round(i*a.length/n),Math.round((i+1)*a.length/n)));return r};
+const SYN=['huge enormous large','terrible awful miserable','amazing incredible wonderful exciting fascinating','trip journey tour voyage cruise','under below downstairs','up above upstairs','shout scream','subway underground railway','advert advertisement','reply response respond','strange weird unusual bonkers suspicious','couple pair','quit leave','zip code|postcode','guess|imagine','frighten frightened horrified','silent quiet peaceful','pub|guesthouse','heading headline title caption','important necessary main','lucky successful','route way road','preserve keep','notice sign','immediately urgently suddenly sudden','definitely exactly sure','consider believe','tin cans container packet','performer busker contestant','annoying|awful','addict|fluent','staff|executive','local|inhabitants','research|science','discover|invent','complicated|impossible','biscuits snack crisps fries','carpet|floor','luggage backpack carry-on','adventures|adventure','hall|entrance','robbery crime murder','sofa|furniture','inspector|detective','tutorial lecture course','position|location','trouble|dilemma','trousers|underwear','feeling|excitement','choose|decide','change|adapt','talk|chat|conversation','fame|influence','gate|entrance','pros|cons','screen|board','weak|pale'].map(s=>s.includes('|')?s.split('|'):s.split(' '));
+const key=s=>s.toLowerCase().replace(/[(),]/g,' ').split(/[\s/]+/).filter(x=>x.length>2).map(x=>x.slice(0,6));
+const clash=(a,b)=>a.en==b.en||SYN.some(g=>g.includes(a.en)&&g.includes(b.en))||key(a.ru).some(k=>key(b.ru).includes(k));
+const kind=w=>{const s=w.short.split(' ')[0];return /ость$|память|очередь|часть/.test(s)?0:/(ть|ться|ти|чь)$/.test(s)?1:/(ый|ий|ой)$/.test(s)?2:0};
+const others=(w,n)=>{const r=[],p=shuf(U[w.u]).sort((a,b)=>(kind(a)!=kind(w))-(kind(b)!=kind(w)));for(const x of p)if(r.length<n&&!clash(w,x)&&!r.some(y=>clash(x,y)))r.push(x);return r};
+const re=w=>new RegExp('(?<![\\w-])'+w.en.replace(/[-]/g,'\\-')+'(?![\\w-])','i');
+const hi=w=>w.ex.replace(re(w),m=>`<mark>${m}</mark>`), hole=w=>w.ex.replace(re(w),'<span class="gap" aria-label="пропуск"></span>');
+
+/* ---------- сохранение ---------- */
+const KEY='ostrova-slov-1',day=()=>{const d=new Date;return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+let S={c:0,w:{},st:{},own:[],on:[],snd:1,days:0,last:0,best:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const lvl=w=>S.w[w.id]?.[0]||0, STEP=[0,1,2,4,9,20], setL=(w,n)=>{n=Math.max(1,Math.min(5,n));S.w[w.id]=[n,day()+STEP[n]]};
+const due=()=>W.filter(w=>S.w[w.id]&&S.w[w.id][1]<=day());
+const known=a=>a.filter(w=>lvl(w)).length;
+const touch=()=>{if(S.last!=day()){S.days=S.last==day()-1?S.days+1:1;S.last=day()}};
+const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+
+/* ---------- звук ---------- */
+let ac;const tone=(f,t=0,d=.13)=>{if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}};
+const good=()=>{tone(660);tone(880,.09)},bad=()=>tone(190,0,.25),win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25));
+const canSay='speechSynthesis'in window;
+const say=t=>{if(!canSay)return;try{speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();m.lang='en-GB';m.rate=.88;const x=v.find(v=>/en[-_]GB/.test(v.lang))||v.find(v=>/^en/.test(v.lang));if(x)m.voice=x;speechSynthesis.speak(m)}catch{}};
+
+/* ---------- рисунки ---------- */
+const I=(p,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ico={say:I('<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>'),off:I('<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'),back:I('<path d="M15 5l-7 7 7 7"/>'),x:I('<path d="M6 6l12 12M18 6L6 18"/>'),map:I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'),rev:I('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'),book:I('<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>'),hang:I('<path d="M12 9V7.500a2.500 2.500 0 1 0-2.500-2.500M12 9l9 7.500c1 1 .5 2.500-1 2.500H4c-1.500 0-2-1.500-1-2.500z"/>')};
+const star=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600z"/></svg>`,stars=n=>`<span class="stars" role="img" aria-label="Звёзды: ${n} из 3">${[1,2,3].map(i=>star(i<=n)).join('')}</span>`;
+const WEAR={
+ flower:['Цветок',15,'<g transform="translate(142 52)"><g fill="#ff5d8a">'+[0,72,144,216,288].map(a=>`<ellipse cy="-11" rx="7.500" ry="10" transform="rotate(${a})"/>`).join('')+'</g><circle r="6.500" fill="#ffc83d"/></g>','head'],
+ bow:['Бант',25,'<g transform="translate(100 38)" fill="#d61f5c"><path d="M0 0q-34-28-38-8t4 26q14 4 34-14zM0 0q34-28 38-8t-4 26q-14 4-34-14z"/><path d="M0 4q-18 10-34 14 18 2 34-10zM0 4q18 10 34 14-18 2-34-10z" fill="#a3123f"/><circle cy="3" r="8" fill="#ff6f98"/></g>','head'],
+ glasses:['Очки',35,'<g fill="#bfe9ff66" stroke="#33173a" stroke-width="4"><circle cx="76" cy="88" r="17"/><circle cx="124" cy="88" r="17"/><path d="M93 86q7-5 14 0" fill="none"/></g>','face'],
+ scarf:['Шарф',45,'<path d="M62 124q38 20 76 0l4 15q-42 22-84 0z" fill="#17a0ab"/><path d="M118 136l20-4 8 42-20 4z" fill="#0f8290"/><path d="M124 160l19-4M122 150l19-4" stroke="#fff8ee" stroke-width="4"/>','neck'],
+ beads:['Бусы',55,'<g fill="#ffc83d" stroke="#d79a10" stroke-width="1.500">'+[-3,-2,-1,0,1,2,3].map(i=>`<circle cx="${100+i*11}" cy="${142-i*i*1.7}" r="6"/>`).join('')+'</g><path d="M100 160l-9-9a5.500 5.500 0 0 1 9-6 5.500 5.500 0 0 1 9 6z" fill="#d61f5c"/>','neck'],
+ beret:['Берет',70,'<path d="M50 50q-4-34 48-36 58 0 54 30-2 10-20 8-40-8-70 4-10 2-12-6z" fill="#d61f5c"/><path d="M112 15q42 4 40 29-2 10-20 8-14-3-26-3 20-14 6-34z" fill="#a3123f"/><path d="M98 15l4-9" stroke="#a3123f" stroke-width="6" stroke-linecap="round"/>','head'],
+ phones:['Наушники',90,'<path d="M46 86q-2-62 54-62t54 62" fill="none" stroke="#33173a" stroke-width="9"/><rect x="33" y="72" width="22" height="38" rx="11" fill="#17a0ab"/><rect x="145" y="72" width="22" height="38" rx="11" fill="#0f8290"/>','head'],
+ crown:['Корона',150,'<path d="M66 48l-7-36 21 17 20-25 20 25 21-17-7 36z" fill="#ffc83d"/><path d="M116 48l8-22 17-14-7 36z" fill="#e0a010"/><circle cx="100" cy="37" r="5.500" fill="#d61f5c"/><circle cx="80" cy="40" r="4" fill="#17a0ab"/><circle cx="120" cy="40" r="4" fill="#17a0ab"/>','head']};
+const cat=(m='ok',on=S.on)=>{const eye=m=='win'?'<path d="M67 90q9-12 18 0M115 90q9-12 18 0" fill="none" stroke="#33173a" stroke-width="4.500" stroke-linecap="round"/>':`<ellipse cx="76" cy="89" rx="8.500" ry="11" fill="#33173a"/><ellipse cx="124" cy="89" rx="8.500" ry="11" fill="#33173a"/><circle cx="79" cy="84" r="3.500" fill="#fff"/><circle cx="127" cy="84" r="3.500" fill="#fff"/>${m=='no'?'<path d="M63 77l17-7M137 77l-17-7" stroke="#9c4a16" stroke-width="4" stroke-linecap="round"/>':''}`;
+return `<svg class="cat" viewBox="20 0 160 222" aria-hidden="true"><path d="M146 196q34-4 26-44-2-14-12-10-8 4-3 16 5 22-18 22z" fill="#d9702a"/><path d="M58 214q-8-92 42-92t42 92z" fill="#f28d3d"/><path d="M112 124q38 14 30 90h-30q16-40 0-90z" fill="#d9702a"/><path d="M78 214q-4-58 22-58t22 58z" fill="#ffe9cf"/><path d="M48 66L44 20q2-7 9-3l31 22zM152 66l4-46q-2-7-9-3l-31 22z" fill="#f28d3d"/><path d="M54 52l-2-24 20 15zM146 52l2-24-20 15z" fill="#ffb3bd"/><path d="M100 32q56 0 56 50 0 48-56 48T44 82q0-50 56-50z" fill="#f28d3d"/><path d="M126 37q30 12 30 45 0 48-56 48 44-24 26-93z" fill="#e27d30"/><path d="M93 33l7 22 7-22M78 36l5 14M122 36l-5 14" stroke="#b9591c" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="100" cy="108" rx="25" ry="18" fill="#ffe9cf"/>${eye}<path d="M94 99h12l-6 7z" fill="#d61f5c"/><path d="${m=='no'?'M91 117q9-8 18 0':'M100 106q-1 9-11 8M100 106q1 9 11 8'}" stroke="#33173a" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ff8f8f" opacity=".6"><ellipse cx="59" cy="107" rx="9" ry="6"/><ellipse cx="141" cy="107" rx="9" ry="6"/></g><path d="M72 108l-28-4M72 114l-26 5M128 108l28-4M128 114l26 5" stroke="#fff3e4" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="82" cy="210" rx="16" ry="10" fill="#ffe9cf"/><ellipse cx="118" cy="210" rx="16" ry="10" fill="#ffe9cf"/>${on.map(k=>WEAR[k][2]).join('')}</svg>`};
+const envelope='<path d="M100 4C38 4 10 48 10 92c0 42 42 74 64 104h52c22-30 64-62 64-104C190 48 162 4 100 4z" fill="#d61f5c"/><path d="M100 4C74 4 58 50 58 94c0 42 18 72 26 102h32c8-30 26-60 26-102 0-44-16-90-42-90z" fill="#fff0dc"/><path d="M100 4c-12 0-17 46-17 90 0 42 6 72 10 102h14c4-30 10-60 10-102 0-44-5-90-17-90z" fill="#ffc83d"/><path d="M116 6c44 8 74 44 74 86 0 42-42 74-64 104h-22c30-34 66-110 12-190z" fill="#7d0f3d" opacity=".2"/><ellipse cx="50" cy="56" rx="12" ry="24" transform="rotate(28 50 56)" fill="#fff" opacity=".35"/>';
+const balloon=()=>`<svg viewBox="0 0 200 330" aria-hidden="true">${envelope}<path d="M76 196L66 268M124 196l10 72" stroke="#7d4a2a" stroke-width="3.500"/><svg x="57" y="196" width="86" height="110" viewBox="20 0 160 222">${cat('ok').replace(/<svg[^>]*>|<\/svg>/g,'')}</svg><path d="M58 266h84l-9 50q-2 8-10 8H77q-8 0-10-8z" fill="#c98046"/><path d="M118 266h24l-9 50q-2 8-10 8h-14q8-20 9-58z" fill="#a4602f"/><path d="M64 286h72M67 303h66" stroke="#8a4c22" stroke-width="3"/><rect x="53" y="259" width="94" height="13" rx="6.500" fill="#e8a866"/></svg>`;
+const mini=`<svg viewBox="0 0 200 270" aria-hidden="true">${envelope}<path d="M74 218h52l-6 40q-20 10-40 0z" fill="#a4602f"/></svg>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0h6v14h-6z" fill="#8a4c22"/><circle cy="-9" r="14" fill="#3f9e55"/><path d="M4-22a14 14 0 0 1-4 27 20 20 0 0 0 4-27z" fill="#2c7d43"/></g>`;
+const palm=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0q6-20 2-40" stroke="#9a5b2c" stroke-width="5" fill="none"/><path d="M2-40q-16-10-24 4 14-4 24-4zM2-40q16-12 25 2-14-2-25-2zM2-40q-8-18-22-14 12 4 22 14zM2-40q8-18 22-15-14 5-22 15z" fill="#3f9e55"/></g>`;
+const win4=(x,y,c='#ffe08a')=>[0,1].map(i=>[0,1].map(j=>`<rect x="${x+i*16}" y="${y+j*18}" width="9" height="11" rx="2" fill="${c}"/>`).join('')).join('');
+const LAND=['',
+ `<path d="M68 50h52v68H68z" fill="#fff0dc"/><path d="M120 50h18v68h-18z" fill="#e8b9a0"/><path d="M62 42h82v10H62z" fill="#d61f5c"/>${win4(77,60)}<path d="M86 100h16v18H86z" fill="#0f8290"/><rect x="76" y="24" width="50" height="17" rx="5" fill="#33173a"/><text x="101" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#ffc83d" font-family="Nunito">HELLO</text>${palm(48,118)}`,
+ `<path d="M84 48h26v70H84z" fill="#ffb9c6"/><path d="M110 48h10v70h-10z" fill="#d97891"/><path d="M78 50l24-34 24 34z" fill="#0f8290"/><path d="M102 16l24 34h-16z" fill="#0a5f6d"/><circle cx="101" cy="68" r="14" fill="#fff" stroke="#33173a" stroke-width="3"/><path d="M101 60v8l6 4" stroke="#33173a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M93 98h15v20H93z" fill="#8a4c22"/>${tree(58,106)}${tree(146,106,.9)}`,
+ `<path d="M62 60h66v36q0 22-22 22H84q-22 0-22-22z" fill="#fff8ee"/><path d="M110 60h18v36q0 22-22 22 12-22 4-58z" fill="#e3c9bb"/><path d="M128 70q24-2 20 18-4 14-22 12" fill="none" stroke="#fff8ee" stroke-width="8"/><ellipse cx="95" cy="60" rx="33" ry="9" fill="#8a4c22"/><path d="M95 65l-9-7a5 5 0 0 1 9-4 5 5 0 0 1 9 4z" fill="#ffe9cf"/><path d="M82 44q-8-10 0-18t0-16M106 44q-8-10 0-18t0-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>${tree(44,106,.8)}`,
+ `<path d="M66 70h50v48H66z" fill="#ffe3b0"/><path d="M116 70h20v48h-20z" fill="#dda866"/><path d="M56 72l36-38h34l22 38z" fill="#d61f5c"/><path d="M92 34h34l22 38h-26z" fill="#a3123f"/><path d="M114 24h11v22h-11z" fill="#8a4c22"/><path d="M91 104l-16-15a9 9 0 0 1 16-10 9 9 0 0 1 16 10z" fill="#ff6f98"/>${tree(46,106)}${tree(154,108,.8)}`,
+ `<path d="M102 66L76 118M102 66l26 52" stroke="#33173a" stroke-width="6"/><circle cx="102" cy="62" r="42" fill="none" stroke="#fff0dc" stroke-width="6"/>${[0,45,90,135].map(a=>`<path d="M60 62h84" transform="rotate(${a} 102 62)" stroke="#ffb9c6" stroke-width="3"/>`).join('')}${[0,45,90,135,180,225,270,315].map((a,i)=>`<circle cx="${(102+42*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(62+42*Math.sin(a*Math.PI/180)).toFixed(1)}" r="8" fill="${['#d61f5c','#ffc83d','#17a0ab'][i%3]}"/>`).join('')}<circle cx="102" cy="62" r="7" fill="#33173a"/>${tree(46,108,.8)}`,
+ `<g transform="rotate(14 100 70)"><path d="M95 8h10v58H95z" fill="#33173a"/><path d="M100 48q20 0 18 16-8 10 2 20 8 34-20 34t-20-34q10-10 2-20-2-16 18-16z" fill="#c9642b"/><path d="M104 48q16 2 14 16-8 10 2 20 8 34-20 34 22-20 10-38t-6-32z" fill="#9c4517"/><path d="M96 20v84M100 20v84M104 20v84" stroke="#fff0dc" stroke-width="1.200"/><path d="M89 78q-6 4 0 10M111 78q6 4 0 10" stroke="#33173a" stroke-width="2.500" fill="none"/></g><g fill="#fff"><path d="M50 60V34l18-5v26" fill="none" stroke="#fff" stroke-width="4"/><circle cx="45" cy="61" r="6"/><circle cx="63" cy="56" r="6"/></g>${tree(146,106)}`,
+ `<path d="M70 118l18-70M134 118l-16-70M102 50v66" stroke="#8a4c22" stroke-width="6" stroke-linecap="round"/><path d="M66 36h72v56H66z" fill="#fff8ee" stroke="#c98046" stroke-width="5"/><path d="M69 72q18-20 34-6t32-8v31H69z" fill="#17a0ab"/><circle cx="120" cy="52" r="8" fill="#d61f5c"/><path d="M140 20l34-12-14 26-6-8z" fill="#fff"/><path d="M174 8l-20 18 6 8z" fill="#f0c3cc"/>${tree(46,108,.9)}`,
+ `<path d="M70 58h46v60H70z" fill="#6b4a7d"/><path d="M116 58h20v60h-20z" fill="#4d3060"/><path d="M62 60l22-34h38l24 34z" fill="#33173a"/><path d="M84 12h20v26H84z" fill="#6b4a7d"/><path d="M80 14l14-14 14 14z" fill="#33173a"/>${win4(80,68)}<path d="M96 104h14v14H96z" fill="#ffc83d"/><path d="M150 118V88q0-14 12-14t12 14v30l-6-5-6 5-6-5z" fill="#fff"/><circle cx="158" cy="90" r="2.500"/><circle cx="167" cy="90" r="2.500"/><circle cx="46" cy="34" r="14" fill="#fff0b8"/>`,
+ `<path d="M72 78h60l-8 40H80z" fill="#17a0ab"/><path d="M112 78h20l-8 40h-16z" fill="#0a5f6d"/><path d="M84 79l4 38M98 79l1 38" stroke="#0a5f6d" stroke-width="3"/><path d="M64 80q-6-20 14-22 0-20 20-20 4-14 14-4 6 6 2 12 16 2 14 16 18 2 12 18z" fill="#ffb9c6"/><path d="M114 46q16 2 14 16 18 2 12 18h-28q18-10 2-34z" fill="#e58a9c"/><circle cx="100" cy="28" r="9" fill="#d61f5c"/><path d="M80 66l6 4M104 54l6-3M118 70l6-4M94 72l5-5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${tree(46,108,.9)}${tree(154,108,.8)}`,
+ `<path d="M22 100h156" stroke="#7d0f3d" stroke-width="8"/><path d="M58 30h12v88H58zM130 30h12v88h-12z" fill="#d61f5c"/><path d="M65 30h5v88h-5zM137 30h5v88h-5z" fill="#a3123f"/><path d="M22 96q30-10 42-60 36 94 72 0 12 50 42 60" fill="none" stroke="#d61f5c" stroke-width="5"/><path d="M84 66v34M100 78v22M116 66v34M46 78v22M154 78v22" stroke="#d61f5c" stroke-width="2.500"/><path d="M84 84h20v14H84z" fill="#ffc83d"/><path d="M104 88h9l4 5v5h-13z" fill="#fff0dc"/><circle cx="90" cy="99" r="4" fill="#33173a"/><circle cx="109" cy="99" r="4" fill="#33173a"/>`,
+ `<path d="M60 74h78v44H60z" fill="#fff0dc"/><path d="M120 74h18v44h-18z" fill="#e3c9bb"/><path d="M74 118V94q0-14 18-14t18 14v24z" fill="#33173a"/><path d="M78 118v-8h6v-7h8v-7h8" stroke="#ffc83d" stroke-width="3" fill="none"/><path d="M54 66h90v10H54z" fill="#0f8290"/><circle cx="99" cy="40" r="22" fill="none" stroke="#d61f5c" stroke-width="9"/><rect x="70" y="33" width="58" height="14" rx="3" fill="#33173a"/><text x="99" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Nunito">METRO</text>${tree(42,108,.9)}${tree(158,108,.8)}`,
+ `<path d="M56 60h90v58H56z" fill="#fff0dc"/><path d="M48 60l53-34 53 34z" fill="#ffc83d"/><path d="M101 26l53 34h-26z" fill="#e0a010"/><path d="M72 66h58v52H72z" fill="#33173a"/><path d="M72 66h29q-4 34-29 44zM130 66h-29q4 34 29 44z" fill="#d61f5c"/><path d="M130 66h-14q2 26 14 40z" fill="#a3123f"/><path d="M60 62h8v56h-8zM134 62h8v56h-8z" fill="#e3c9bb"/><path d="M52 118h98v7H52z" fill="#c98046"/><circle cx="101" cy="46" r="6" fill="#d61f5c"/>`];
+const isle=(u,lit)=>`<svg viewBox="0 0 200 172" aria-hidden="true"><ellipse cx="100" cy="142" rx="98" ry="25" fill="#23a4ae"/><path d="M10 132q8-24 90-24t90 24q-4 28-90 28t-90-28z" fill="#ffe0a3"/><path d="M190 132q-4 28-90 28-30 0-52-5 90 4 118-38 22 6 24 15z" fill="#e8b266"/><path d="M24 126q12-20 76-20t76 20q-8 18-76 18t-76-18z" fill="#7cc86a"/><path d="M176 126q-8 18-76 18-24 0-42-3 74 0 100-29 14 6 18 14z" fill="#55a653"/>${LAND[u]}${lit?'<path d="M172 122V70" stroke="#8a4c22" stroke-width="4"/><path d="M172 70l-28 9 28 11z" fill="#ffc83d"/>':''}</svg>`;
+
+/* ---------- экраны ---------- */
+let cur='map',U0=1;
+const PAGES=['map','unit','dict','rev','shop'];
+const nav=p=>{cur=p;for(const x of PAGES)$(x).hidden=x!=p;$('play').hidden=true;$('nav').hidden=false;const n=due().length;
+ $('nav').innerHTML=[['map','Карта','map'],['rev','Повтор','rev'],['dict','Словарь','book'],['shop','Гардероб','hang']].map(([k,t,i])=>`<button data-nav="${k}" ${p==k||(p=='unit'&&k=='map')?'aria-current="page"':''}>${ico[i]}${t}${k=='rev'&&n?`<em>${n}</em>`:''}</button>`).join('');
+ ({map:drawMap,unit:drawUnit,dict:drawDict,rev:drawRev,shop:drawShop})[p]();scrollTo(0,0)};
+const nextStop=()=>{const f=u=>stops(u).findIndex((_,i)=>!S.st[u+'-'+i]);let u=S.u||1;for(let k=0;k<12;k++){const v=(u-1+k)%12+1,i=f(v);if(i>=0)return[v,i]}return[1,0]};
+function drawMap(){const k=known(W),[u,i]=nextStop();
+ $('stats').innerHTML=`<span><i class="coin"></i>${S.c}</span><span>${k} из ${W.length} слов</span>${S.days>1?`<span>${S.days} ${plural(S.days,'день','дня','дней')} подряд</span>`:''}<button data-snd aria-label="Звук ${S.snd?'включён':'выключен'}">${S.snd?ico.say:ico.off}</button>`;
+ $('ball').innerHTML=balloon();$('go').textContent=k?`Дальше: остров ${u}`:'Полетели';$('go').onclick=()=>startStop(u,i);
+ $('isles').innerHTML=U.slice(1).map((a,j)=>{const u=j+1,n=known(a);return`<button class="isle" data-unit="${u}">${isle(u,S.st[u+'-x'])}<b>${u}. ${NAMES[u]}</b><div class="bar"><i style="width:${n/a.length*100}%"></i></div><span>${n} из ${a.length} слов</span></button>`}).join('')}
+function drawUnit(){const u=U0,st=stops(u),nx=st.findIndex((_,i)=>!S.st[u+'-'+i]);
+ $('unit').innerHTML=`<div class="top"><div class="wrap"><button class="back" data-nav="map" aria-label="Назад к карте">${ico.back}</button><div><h2>${NAMES[u]}</h2><p>Юнит ${u}, ${U[u].length} ${plural(U[u].length,'слово','слова','слов')}</p></div>${isle(u,S.st[u+'-x'])}</div></div>
+ <div class="wrap" style="padding-top:22px"><h3>Остановки</h3><div class="stops">${st.map((a,i)=>`<button class="stop ${i==nx?'next':''}" data-stop="${i}"><b>${i==nx?'Сейчас: остановка':'Остановка'} ${i+1}</b>${stars(S.st[u+'-'+i]||0)}<small>${a.map(w=>w.en).join(', ')}</small></button>`).join('')}</div>
+ <h3>Игры со словами острова</h3><div class="games"><button class="game" data-g="bub"><b>Лови шарики</b>Лопни шарик с нужным словом, пока он не улетел. Три жизни.</button><button class="game" data-g="mem"><b>Найди пары</b>Открывай карточки и соединяй слово с переводом.</button><button class="game" data-g="exam"><b>Экзамен острова</b>15 заданий без подсказок. За 12 верных на острове появится флаг.</button></div>
+ <button class="btn alt" data-words="${u}">Все слова острова</button></div>`}
+let dU=1;
+const row=w=>`<div class="word"><button class="say" data-say="${w.id}" aria-label="Послушать ${w.en}">${ico.say}</button><p><b>${w.en}</b><br>${w.ru}</p><span class="lv" role="img" aria-label="Уровень ${lvl(w)} из 5">${[1,2,3,4,5].map(i=>`<i class="${i<=lvl(w)?'on':''}"></i>`).join('')}</span><p class="ex">${hi(w)}<br>${w.exr}</p></div>`;
+function drawDict(){const q=$('find').value.trim().toLowerCase();$('chips').innerHTML=U.slice(1).map((_,i)=>`<button data-chip="${i+1}" aria-label="Юнит ${i+1}" aria-pressed="${!q&&dU==i+1}">${i+1}</button>`).join('');
+ const a=q?W.filter(w=>(w.en+' '+w.ru).toLowerCase().includes(q)).slice(0,60):U[dU];$('list').innerHTML=(q?'':`<h3 style="margin:8px 0">${dU}. ${NAMES[dU]}</h3>`)+(a.map(row).join('')||'<p>Такого слова в учебнике нет. Попробуй написать только начало.</p>')}
+$('find').oninput=()=>drawDict();
+function drawRev(){const d=due(),k=W.filter(w=>lvl(w)),weak=k.filter(w=>lvl(w)<3).sort((a,b)=>lvl(a)-lvl(b));
+ $('rev').innerHTML=`<div class="wrap" style="padding-top:26px"><h2>Повторение</h2><div class="end"><div style="margin-top:12px">${cat(d.length?'ok':'win')}</div><p style="margin-top:12px">${d.length?`Сегодня пора вспомнить ${d.length} ${plural(d.length,'слово','слова','слов')}. Слова возвращаются через 1, 2, 4, 9 и 20 дней, поэтому запоминаются надолго.`:k.length?'На сегодня всё повторено. Новые слова ждут на островах, а слабые можно потренировать прямо сейчас.':'Здесь появятся слова, которые ты уже прошла. Начни с любой остановки на карте.'}</p>${d.length?`<button class="btn" data-rev="due">Повторить ${Math.min(12,d.length)}</button>`:k.length?`<button class="btn sun" data-rev="weak" ${weak.length?'':'disabled'}>Потренировать слабые слова</button>`:'<button class="btn" data-nav="map">К островам</button>'}</div></div>`}
+function drawShop(){$('shop').innerHTML=`<div class="wrap" style="padding-top:26px"><h2>Гардероб Луны</h2><p style="display:flex;gap:8px;align-items:center;margin-top:6px"><i class="coin"></i><b style="flex:none">${S.c}</b><span>Монеты дают за остановки, экзамены и повторение.</span></p><div class="closet"><div class="room">${cat(S.on.length?'win':'ok')}</div><div><div class="items">${Object.entries(WEAR).map(([k,[n,p,g]])=>{const own=S.own.includes(k),on=S.on.includes(k);return`<button class="item ${on?'on':''}" data-item="${k}" ${own?`aria-pressed="${on}"`:''}><svg viewBox="${{scarf:'50 112 110 72',beads:'50 112 100 60',glasses:'50 60 100 56',phones:'25 10 150 110',flower:'112 22 60 60'}[k]||'44 -2 112 66'}" aria-hidden="true">${g}</svg>${n}<span>${own?(on?'Снять':'Надеть'):`<i class="coin"></i>${p}`}</span></button>`}).join('')}</div><p style="margin:22px 0 10px">Прогресс хранится в этом браузере. Чтобы продолжить на другом телефоне, скопируй код.</p><button class="btn alt" id="move">Перенести прогресс</button></div></div></div>`;$('move').onclick=moveBox}
+
+const modal=(h)=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;document.body.append(d);d.onclick=e=>{if(e.target==d||e.target.closest('[data-x]'))d.remove()};d.querySelector('button,textarea')?.focus();return d};
+function moveBox(){const d=modal(`<h3>Перенести прогресс</h3><p id="mv-t">Скопируй этот код и вставь его в такое же окно на другом устройстве.</p><textarea id="mv" aria-label="Код прогресса"></textarea><button class="btn" id="mv-c">Скопировать код</button><button class="btn sun" id="mv-l">Загрузить вставленный код</button><button class="btn alt" data-x>Закрыть</button>`);
+ $('mv').value=btoa(JSON.stringify(S));$('mv-c').onclick=async()=>{$('mv').select();try{await navigator.clipboard.writeText($('mv').value);$('mv-t').textContent='Код скопирован.'}catch{$('mv-t').textContent='Код выделен. Скопируй его вручную.'}};
+ $('mv-l').onclick=()=>{try{const o=JSON.parse(atob($('mv').value.trim()));if(typeof o.w!='object'||typeof o.st!='object'||!o.w||!o.st)throw 0;const n={c:Math.max(0,o.c|0),w:{},st:{},own:[],on:[],snd:o.snd?1:0,days:o.days|0,last:o.last|0,best:o.best|0,u:Math.min(12,Math.max(1,o.u|0))};for(const k in o.w)if(byId[k]&&Array.isArray(o.w[k]))n.w[k]=[Math.min(5,Math.max(1,o.w[k][0]|0)),o.w[k][1]|0];for(const k in o.st)if(/^\d+-(\d+|x)$/.test(k))n.st[k]=o.st[k]|0;for(const f of['own','on'])n[f]=(o[f]||[]).filter(k=>Object.hasOwn(WEAR,k));S=n;save();d.remove();nav('shop')}catch{$('mv-t').textContent='Код не подошёл. Проверь, что он вставлен целиком.'}}}
+
+/* ---------- урок ---------- */
+let L=null,answer=null,onKey=null,timer=0,dead=()=>{};
+const P=$('play');
+const open=h=>{for(const x of PAGES)$(x).hidden=true;$('nav').hidden=true;P.hidden=false;P.innerHTML=h};
+const quitAsk=()=>{const d=modal('<h3>Закончить сейчас?</h3><p>Эта остановка не засчитается, её можно будет пройти заново.</p><button class="btn" data-x>Продолжить игру</button><button class="btn alt" id="qt">Выйти</button>');$('qt').onclick=()=>{d.remove();quit()}};
+const quit=()=>{dead();clearTimeout(timer);L=null;onKey=null;if(canSay)speechSynthesis.cancel();nav(back)};
+let back='map';
+function run(tasks,o){back=cur;L={q:tasks,all:tasks.length,done:0,ok:0,n:0,miss:new Set,seen:new Set,...o};
+ open(`<div class="head"><button class="back" data-quit aria-label="Выйти">${ico.x}</button><div class="track"><i></i>${mini}</div></div><div class="stagebox" id="sb"></div><div id="fb" aria-live="polite"></div>`);step()}
+const startStop=(u,i)=>{U0=u;S.u=u;save();const a=stops(u)[i],h=Math.ceil(a.length/2),q=[];
+ for(const g of[a.slice(0,h),a.slice(h)]){q.push(...g.map(w=>({t:'meet',w})));q.push(...shuf(g).map((w,j)=>({t:canSay&&j%2?'hear':'ru',w})))}
+ q.push({t:'pairs',ws:a},...shuf(a).map(w=>({t:'gap',w})),...shuf(a).slice(0,4).map(w=>({t:spellable(w)?'spell':'en',w})),...shuf(a).filter(w=>w.ex.split(' ').length>2).slice(0,2).map(w=>({t:'build',w})));
+ run(q,{end:'stop',u,i,ws:a,retry:1})};
+const spellable=w=>w.en.replace(/[^a-z]/gi,'').length<=13;
+const mix=w=>{const n=lvl(w);return{w,t:n<2?(Math.random()<.5?'gap':'en'):Math.random()<.5&&spellable(w)?'spell':Math.random()<.6?'gap':'build'}};
+const startRev=k=>{const a=k=='due'?due().sort((x,y)=>lvl(x)-lvl(y)):W.filter(w=>lvl(w)&&lvl(w)<3).sort((a,b)=>lvl(a)-lvl(b)),ws=a.slice(0,12);if(ws.length)run(shuf(ws).map(mix),{end:'rev',ws,retry:1,strict:k=='due'})};
+const startExam=u=>{const ws=shuf(U[u]).slice(0,15);S.u=u;run(ws.map((w,i)=>({w,t:i%3==2&&spellable(w)?'spell':i%3?'gap':'en'})),{end:'exam',u,ws})};
+
+function step(){const t=L.q[0];$('fb').innerHTML='';answer=onKey=null;const p=L.done/L.all*100;P.querySelector('.track i').style.width=p+'%';P.querySelector('.track svg').style.left=p+'%';
+ if(!t)return finish();const b=$('sb');b.innerHTML=`<div class="task"></div>`;b.scrollTop=0;T[t.t](b.firstChild,t)}
+const btns=(a,f)=>a.map((x,i)=>`<button class="opt" data-o="${i}">${f(x)}</button>`).join('');
+const pick=(el,opts,w,cb)=>{const bs=[...el.querySelectorAll('.opt')];answer=i=>{answer=null;const ok=opts[i]==w;bs[opts.indexOf(w)].classList.add('good');if(!ok)bs[i].classList.add('bad','shake');cb(ok)};bs.forEach((b,i)=>b.onclick=()=>answer?.(i));onKey=k=>{if(bs[k-1])answer?.(k-1)}};
+const sayB=w=>canSay?`<button class="say" data-say="${w.id}" aria-label="Послушать">${ico.say}</button>`:'';
+const T={
+ meet(el,{w}){const o=shuf([w,...others(w,2)]);el.innerHTML=`<h2>Новое слово. Что оно значит здесь?</h2><div class="show"><p class="en">${hi(w)}</p>${sayB(w)}</div><div class="opts">${btns(o,x=>x.ru)}</div>`;say(w.en);pick(el,o,w,ok=>judge(ok,1))},
+ ru(el,{w}){const o=shuf([w,...others(w,3)]);el.innerHTML=`<h2>Выбери перевод</h2><div class="show"><p class="big">${w.en}</p>${sayB(w)}</div><div class="opts">${btns(o,x=>x.ru)}</div>`;say(w.en);pick(el,o,w,judge)},
+ en(el,{w}){const o=shuf([w,...others(w,3)]);el.innerHTML=`<h2>Как это по-английски?</h2><div class="show"><p class="big">${w.ru}</p></div><div class="opts">${btns(o,x=>x.en)}</div>`;pick(el,o,w,judge)},
+ hear(el,{w}){const o=shuf([w,...others(w,3)]);el.innerHTML=`<h2>Послушай и выбери значение</h2><div class="show"><button class="say" style="width:92px;height:92px" data-say="${w.id}" aria-label="Послушать ещё раз">${ico.say.replace('class="ic"','class="ic" style="width:46px;height:46px"')}</button><p style="margin-top:10px"><button id="sw" style="text-decoration:underline;min-height:44px">Не слышно, показать слово</button></p></div><div class="opts">${btns(o,x=>x.ru)}</div>`;$('sw').onclick=e=>e.target.parentNode.innerHTML=`<b>${w.en}</b>`;say(w.en);pick(el,o,w,judge)},
+ gap(el,{w}){const o=shuf([w,...others(w,3)]);el.innerHTML=`<h2>Какое слово пропало?</h2><div class="show"><p class="en">${hole(w)}</p><p class="ru">${w.exr}</p></div><div class="opts two">${btns(o,x=>x.en)}</div>`;pick(el,o,w,judge)},
+ pairs(el,{ws}){const a=shuf(ws),b=shuf(ws);let s=null,left=ws.length;el.innerHTML=`<h2>Соедини слово и перевод</h2><div class="two">${a.map((w,i)=>`<button class="opt" data-s="0" data-i="${i}">${w.en}</button><button class="opt" data-s="1" data-i="${i}">${b[i].ru}</button>`).join('')}</div>`;
+  let slip=false;el.onclick=e=>{const x=e.target.closest('.opt');if(!x||x.disabled)return;if(!s||s.dataset.s==x.dataset.s){s?.classList.remove('sel');s=x==s?null:x;s?.classList.add('sel');return}
+   const [p,q]=s.dataset.s=='0'?[s,x]:[x,s],w1=a[p.dataset.i],w2=b[q.dataset.i];s.classList.remove('sel');s=null;
+   if(w1==w2||w1.ru==w2.ru){for(const y of[p,q]){y.classList.add('good');y.disabled=true;setTimeout(()=>y.classList.add('gone'),350)}good();say(w1.en);if(!--left)setTimeout(()=>{if(!L)return;L.n++;if(!slip)L.ok++;L.done++;L.q.shift();step()},700)}
+   else{slip=true;L.miss.add(w1);bad();for(const y of[p,q]){y.classList.add('bad','shake');setTimeout(()=>y.classList.remove('bad','shake'),500)}}}},
+ spell(el,{w}){const ch=[...w.en];let pos=0,err=0;const L0=shuf(ch.filter(c=>/[a-z]/i.test(c)));el.innerHTML=`<h2>Собери слово из букв</h2><div class="show"><p class="big" style="font-size:24px">${w.ru}</p><p class="ru">${hole(w)}</p></div><div class="slots">${ch.map(c=>/[a-z]/i.test(c)?'<b></b>':`<b class="sp">${c}</b>`).join('')}</div><div class="tiles">${L0.map(c=>`<button class="tile">${c}</button>`).join('')}</div>`;
+  const sl=[...el.querySelectorAll('.slots b')],ti=[...el.querySelectorAll('.tile')],skip=()=>{while(pos<ch.length&&!/[a-z]/i.test(ch[pos]))pos++};
+  const hit=t=>{if(pos<0||t.classList.contains('used'))return;if(t.textContent.toLowerCase()==ch[pos].toLowerCase()){sl[pos].textContent=ch[pos];sl[pos].classList.add('f');t.classList.add('used');tone(420+pos*30,0,.07);pos++;skip();if(pos>=ch.length){pos=-1;say(w.en);judge(err<3)}}else{err++;bad();t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),400);if(err==3){const n=ti.find(x=>!x.classList.contains('used')&&x.textContent.toLowerCase()==ch[pos].toLowerCase());n.style.background='var(--sun)'}}};
+  ti.forEach(t=>t.onclick=()=>hit(t));onKey=k=>{if(!/^[a-z]$/i.test(k))return;const t=ti.find(x=>!x.classList.contains('used')&&x.textContent.toLowerCase()==k.toLowerCase());if(t)hit(t)}},
+ build(el,{w}){const ch=w.ex.split(' ');let pos=0,err=0;el.innerHTML=`<h2>Собери предложение</h2><div class="show"><p class="en">${w.exr}</p></div><div class="sent" aria-live="polite"></div><div class="tiles">${shuf(ch).map(c=>`<button class="tile">${c}</button>`).join('')}</div>`;const s=el.querySelector('.sent');
+  el.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(pos<0)return;if(t.textContent==ch[pos]){t.classList.add('used');s.textContent+=(pos?' ':'')+ch[pos++];tone(420+pos*40,0,.07);if(pos==ch.length){pos=-1;say(w.ex);judge(err<3)}}else{err++;bad();t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),400);if(err>=3)[...el.querySelectorAll('.tile')].find(x=>!x.classList.contains('used')&&x.textContent==ch[pos]).style.background='var(--sun)'}})}
+};
+const YES=['Верно!','Отлично!','Умница!','Точно!','Так держать!'];
+function judge(ok,soft){const t=L.q.shift(),w=t.w;L.done++;L.seen.add(w);if(!soft){if(!t.again){L.n++;if(ok)L.ok++}if(!ok){L.miss.add(w);if(L.retry){L.q.push({...t,again:1});L.all++}}}
+ ok?good():bad();const f=$('fb');f.innerHTML=`<div class="fb ${ok?'ok':'no'}"><div>${cat(ok?'win':'no')}<div><h3>${ok?YES[Math.random()*5|0]:soft?'Теперь будешь знать':'Почти. Запомни:'}</h3><p><b>${w.en}</b> — ${w.ru}</p></div><div class="r"><p>${hi(w)}<br>${w.exr}</p>${canSay?`<button class="say" data-sayx="${w.id}" aria-label="Послушать предложение">${ico.say}</button>`:''}</div><button class="btn" id="nx">Дальше</button></div></div>`;$('nx').onclick=step;$('nx').focus({preventScroll:true});onKey=null}
+const party=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${['#d61f5c','#ffc83d','#17a0ab','#fff','#ff8fae'][i%5]};animation-delay:${Math.random()*.8}s`;document.body.append(c);setTimeout(()=>c.remove(),3600)}};
+function finish(){const r=L.n?L.ok/L.n:1,st=r>=.9?3:r>=.7?2:1;let c=0,h='',sub='';touch();
+ if(L.end=='stop'){const k=L.u+'-'+L.i,old=S.st[k]||0;c=old?3+Math.max(0,st-old)*5:st*5+5;S.st[k]=Math.max(old,st);for(const w of L.ws){const n=lvl(w);if(!n)setL(w,L.miss.has(w)?1:2);else if(L.miss.has(w))setL(w,1)}h='Остановка пройдена!';sub=`${L.ws.length} ${plural(L.ws.length,'слово','слова','слов')} в копилке. Они вернутся на повторение через день-два.`}
+ else if(L.end=='rev'){c=L.ws.length;for(const w of L.ws)if(L.miss.has(w))setL(w,1);else if(L.strict)setL(w,lvl(w)+1);h='Слова освежили!';sub='Чем чаще вспоминаешь слово, тем дольше оно остаётся в памяти.'}
+ else{const pass=L.ok>=12;if(pass){c=S.st[L.u+'-x']?10:40;S.st[L.u+'-x']=1}for(const w of L.ws)L.miss.has(w)?setL(w,1):setL(w,Math.max(2,lvl(w)));h=pass?'Экзамен сдан!':'Пока не хватило';sub=`Верно ${L.ok} из 15. ${pass?'На острове развевается твой флаг.':'Нужно 12. Посмотри слова ниже и попробуй ещё раз.'}`}
+ S.c+=c;save();const o=L;L=null;onKey=null;o.end=='exam'&&o.ok<12?bad():(win(),party());
+ $('sb').innerHTML=`<div class="end">${cat(o.end=='exam'&&o.ok<12?'no':'win')}<h2>${h}</h2>${stars(st)}<p>${sub}</p>${c?`<p style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:8px"><i class="coin"></i><b>+${c}</b></p>`:''}${o.miss.size?`<ul><li><b>Обрати внимание</b></li>${[...o.miss].map(w=>`<li><b>${w.en}</b> — ${w.ru}<br><small>${hi(w)}</small></li>`).join('')}</ul>`:''}<button class="btn" id="fin">${o.end=='stop'?'К острову':'Готово'}</button></div>`;
+ $('fin').onclick=()=>nav(o.end=='rev'?'rev':'unit')}
+
+/* ---------- игры ---------- */
+const fit=u=>shuf(U[u]).filter(w=>[w.en,w.short].every(s=>s.length<24&&s.split(/[ -]/).every(x=>x.length<12)));
+function bubbles(u){back='unit';let life=3,score=0,alive=true,round=0,q=[];dead=()=>{alive=false};
+ open(`<div class="head"><button class="back" data-quit0 aria-label="Выйти">${ico.x}</button><b id="sc" style="flex:1" aria-live="polite"></b><span id="lf" class="stars"></span></div><div class="arena" id="ar"></div>`);
+ const over=()=>{alive=false;touch();const c=Math.min(20,score);S.c+=c;const rec=score>(S.best||0);if(rec)S.best=score;save();win();P.innerHTML=`<div class="stagebox"><div class="end">${cat('win')}<h2>Поймано: ${score}</h2><p>${rec?'Это новый рекорд!':`Твой рекорд: ${S.best}`}</p><p style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:8px"><i class="coin"></i><b>+${c}</b></p><button class="btn" id="ag">Ещё раз</button><button class="btn alt" id="fin">К острову</button></div></div>`;$('ag').onclick=()=>bubbles(u);$('fin').onclick=()=>nav('unit')};
+ const next=()=>{if(!alive)return;$('sc').textContent='Поймано: '+score;$('lf').innerHTML=[1,2,3].map(i=>star(i<=life)).join('');$('lf').setAttribute('aria-label','Жизни: '+life);if(!life)return over();
+  if(!q.length)q=fit(u);const w=q.pop(),ok=x=>x.en.split(/[ -]/).every(t=>t.length<12),o=shuf([w,...others(w,9).filter(ok).slice(0,2)]),ar=$('ar'),ms=Math.max(4500,10000-round++*220);
+  ar.innerHTML=o.map((x,i)=>`<button class="bub" style="left:${2+i*33}%" data-b="${i}"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M50 112q-6 8 2 17" stroke="#7d3a5a" stroke-width="2" fill="none"/><path d="M50 2C20 2 4 24 4 48c0 30 26 56 42 62h8c16-6 42-32 42-62C96 24 80 2 50 2z" fill="${['#d61f5c','#0a6f7d','#8b3f86'][i]}"/><path d="M44 108h12l4 7H40z" fill="#33173a"/><ellipse cx="26" cy="32" rx="6" ry="12" transform="rotate(28 26 32)" fill="#fff" opacity=".4"/></svg><span>${x.en}</span></button>`).join('')+`<div class="want">${cat()}<b>${w.short}</b></div>`;
+  const H=ar.clientHeight-104,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,bs=[...ar.querySelectorAll('.bub')];let live=true;
+  bs.forEach((b,i)=>{if(calm){b.style.top=H*.3+'px';return}b.animate([{transform:`translateY(${H-60+i%2*30}px)`},{transform:`translateY(-150px)`}],{duration:ms+i%2*500,fill:'forwards'})});
+  const done=ok=>{if(!live||!alive)return;live=false;clearTimeout(timer);const b=bs[o.indexOf(w)];if(ok){score++;good();say(w.en);b.querySelector('span').textContent='+1';b.querySelector('svg').style.opacity=0}else{life--;bad();b.style.zIndex=2;b.querySelector('path:nth-of-type(2)').setAttribute('fill','#147a5c');bs.forEach(x=>{x.getAnimations().forEach(a=>a.pause());if(x!=b)x.style.opacity=.35});ar.querySelector('.want b').innerHTML=`${w.short} — ${w.en}`}timer=setTimeout(next,ok?550:1900)};
+  bs.forEach((b,i)=>b.onclick=()=>done(o[i]==w));onKey=k=>{if(bs[k-1])done(o[k-1]==w)};clearTimeout(timer);timer=setTimeout(()=>done(false),ms*.9)};next()}
+function memory(u){back='unit';const ws=[];for(const w of fit(u))if(ws.length<6&&!ws.some(x=>clash(x,w)))ws.push(w);const cs=shuf(ws.flatMap(w=>[{w,t:w.en},{w,t:w.short}]));let a=null,lock=false,left=6,n=0;
+ open(`<div class="head"><button class="back" data-quit0 aria-label="Выйти">${ico.x}</button><b id="sc" style="flex:1">Найди 6 пар</b></div><div class="stagebox" id="sb"><div class="task"><div class="mem">${cs.map((_,i)=>`<button data-m="${i}" aria-label="Закрытая карточка">?</button>`).join('')}</div></div></div>`);
+ P.querySelectorAll('[data-m]').forEach((b,i)=>b.onclick=()=>{if(lock||b.classList.contains('up')||b.classList.contains('done'))return;b.textContent=cs[i].t;b.setAttribute('aria-label',cs[i].t);b.classList.add('up');if(cs[i].t==cs[i].w.en)say(cs[i].t);else tone(500,0,.06);if(!a){a={b,i};return}$('sc').textContent='Ходов: '+ ++n;const p=a;a=null;
+  if(cs[p.i].w==cs[i].w){good();p.b.className=b.className='done';if(!--left){touch();const c=n<=9?15:n<=13?10:6;S.c+=c;save();setTimeout(()=>{if(P.hidden||!P.contains(b))return;win();party();$('sb').innerHTML=`<div class="end">${cat('win')}<h2>Все пары найдены</h2><p>Ходов: ${n}</p><p style="display:flex;justify-content:center;gap:8px;align-items:center"><i class="coin"></i><b>+${c}</b></p><ul>${ws.map(w=>`<li><b>${w.en}</b> — ${w.ru}<br><small>${hi(w)}</small></li>`).join('')}</ul><button class="btn" id="ag">Другие слова</button><button class="btn alt" id="fin">К острову</button></div>`;$('ag').onclick=()=>memory(u);$('fin').onclick=()=>nav('unit')},900)}}
+  else{lock=true;setTimeout(()=>{for(const x of[p.b,b]){x.classList.remove('up');x.textContent='?';x.setAttribute('aria-label','Закрытая карточка')}lock=false},1100)}})}
+
+/* ---------- события ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.nav)nav(d.nav);else if(d.unit){U0=+d.unit;nav('unit')}else if(d.stop)startStop(U0,+d.stop);else if(d.g)({bub:bubbles,mem:memory,exam:startExam})[d.g](U0);else if(d.words){dU=+d.words;$('find').value='';nav('dict')}else if(d.chip){dU=+d.chip;$('find').value='';drawDict()}else if(d.say)say(byId[d.say].en);else if(d.sayx)say(byId[d.sayx].ex);else if(d.rev)startRev(d.rev);else if('quit'in d)L?quitAsk():quit();else if('quit0'in d)quit();else if('snd'in d){S.snd=S.snd?0:1;save();drawMap();good()}
+ else if(d.item){const k=d.item,p=WEAR[k];if(!S.own.includes(k)){if(S.c<p[1]){bad();modal(`<h3>Не хватает монет</h3><p>${p[0]} стоит ${p[1]}, а у тебя ${S.c}. Одна остановка приносит до 20 монет.</p><button class="btn" data-x>Понятно</button>`);return}S.c-=p[1];S.own.push(k);win()}
+  S.on=S.on.includes(k)?S.on.filter(x=>x!=k):[...S.on.filter(x=>WEAR[x][3]!=p[3]),k];save();drawShop()}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||document.querySelector('.modal'))return;onKey?.(e.key)});
+if(canSay)speechSynthesis.getVoices();
+nav('map');
+}
+</script>
+</body></html>
